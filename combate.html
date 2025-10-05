@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demon Blood RPG - Sistema de Combate</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            background-image: 
+                radial-gradient(ellipse at top, rgba(139, 0, 0, 0.2) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom, rgba(139, 0, 0, 0.15) 0%, transparent 50%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .navbar {
+            background: rgba(20, 20, 20, 0.98);
+            border-bottom: 3px solid rgba(220, 20, 60, 0.5);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .navbar h1 {
+            color: #DC143C;
+            font-size: 32px;
+            font-weight: 900;
+            text-shadow: 0 0 20px rgba(220, 20, 60, 0.8);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .setup-phase {
+            background: rgba(20, 20, 20, 0.95);
+            border: 3px solid rgba(220, 20, 60, 0.4);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .player-select {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .select-box {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid rgba(220, 20, 60, 0.3);
+        }
+
+        .select-box h3 {
+            color: #DC143C;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            border: 2px solid rgba(220, 20, 60, 0.4);
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .btn-start {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #DC143C 0%, #8B0000 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 30px;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220, 20, 60, 0.6);
+        }
+
+        .combat-arena {
+            display: none;
+        }
+
+        .fighters-display {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .fighter-card {
+            background: rgba(20, 20, 20, 0.95);
+            border: 3px solid rgba(220, 20, 60, 0.4);
+            padding: 25px;
+            border-radius: 20px;
+        }
+
+        .fighter-card.active {
+            border-color: #32CD32;
+            box-shadow: 0 0 30px rgba(50, 205, 50, 0.4);
+        }
+
+        .fighter-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px solid #DC143C;
+            object-fit: cover;
+            margin: 0 auto 15px;
+            display: block;
+        }
+
+        .fighter-name {
+            color: #DC143C;
+            font-size: 24px;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .hp-bar-container {
+            background: rgba(0, 0, 0, 0.7);
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .hp-bar {
+            background: linear-gradient(90deg, #DC143C, #8B0000);
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .hp-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .stats-display {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 11px;
+        }
+
+        .stat-value {
+            color: #DC143C;
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .vs-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #DC143C;
+            font-weight: 900;
+        }
+
+        .combat-log {
+            background: rgba(20, 20, 20, 0.95);
+            border: 3px solid rgba(220, 20, 60, 0.4);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #DC143C;
+        }
+
+        .log-entry.critical {
+            border-left-color: #FFD700;
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .log-entry.miss {
+            border-left-color: #888;
+            background: rgba(136, 136, 136, 0.1);
+        }
+
+        .actions-panel {
+            background: rgba(20, 20, 20, 0.95);
+            border: 3px solid rgba(220, 20, 60, 0.4);
+            padding: 25px;
+            border-radius: 20px;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            padding: 15px;
+            background: rgba(220, 20, 60, 0.3);
+            border: 2px solid #DC143C;
+            color: #fff;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            background: rgba(220, 20, 60, 0.5);
+            box-shadow: 0 5px 20px rgba(220, 20, 60, 0.4);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .abilities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 10px;
+        }
+
+        .ability-btn {
+            padding: 12px;
+            background: rgba(138, 43, 226, 0.3);
+            border: 2px solid #8A2BE2;
+            color: #fff;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .ability-btn:hover {
+            background: rgba(138, 43, 226, 0.5);
+            transform: scale(1.05);
+        }
+
+        .winner-banner {
+            display: none;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 30px 0;
+            animation: victoryPulse 1s infinite;
+        }
+
+        @keyframes victoryPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .winner-banner h2 {
+            color: #000;
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .winner-banner p {
+            color: #000;
+            font-size: 24px;
+        }
+
+        .turn-indicator {
+            background: rgba(50, 205, 50, 0.2);
+            border: 2px solid #32CD32;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .turn-indicator h3 {
+            color: #32CD32;
+            font-size: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .fighters-display {
+                grid-template-columns: 1fr;
+            }
+
+            .vs-divider {
+                font-size: 24px;
+                margin: 10px 0;
+            }
+
+            .player-select {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>⚔️ ARENA DE COMBATE</h1>
+    </div>
+
+    <div class="container">
+        <!-- Fase de Setup -->
+        <div class="setup-phase" id="setupPhase">
+            <h2 style="color:#DC143C; margin-bottom:25px; font-size:28px; text-align:center;">Selecione os Lutadores</h2>
+            
+            <div class="player-select">
+                <div class="select-box">
+                    <h3>🔴 Lutador 1</h3>
+                    <select id="player1Select">
+                        <option value="">Selecione um personagem...</option>
+                    </select>
+                </div>
+                
+                <div class="select-box">
+                    <h3>🔵 Lutador 2</h3>
+                    <select id="player2Select">
+                        <option value="">Selecione um personagem...</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn-start" onclick="startCombat()">⚔️ INICIAR COMBATE</button>
+        </div>
+
+        <!-- Arena de Combate -->
+        <div class="combat-arena" id="combatArena">
+            <div class="winner-banner" id="winnerBanner"></div>
+
+            <div class="fighters-display">
+                <div class="fighter-card" id="fighter1Card">
+                    <img id="fighter1Avatar" class="fighter-avatar" src="" alt="Fighter 1">
+                    <div class="fighter-name" id="fighter1Name"></div>
+                    <div class="hp-bar-container">
+                        <div class="hp-bar" id="fighter1HP" style="width:100%"></div>
+                        <div class="hp-text" id="fighter1HPText">100/100</div>
+                    </div>
+                    <div class="stats-display" id="fighter1Stats"></div>
+                </div>
+
+                <div class="vs-divider">VS</div>
+
+                <div class="fighter-card" id="fighter2Card">
+                    <img id="fighter2Avatar" class="fighter-avatar" src="" alt="Fighter 2">
+                    <div class="fighter-name" id="fighter2Name"></div>
+                    <div class="hp-bar-container">
+                        <div class="hp-bar" id="fighter2HP" style="width:100%"></div>
+                        <div class="hp-text" id="fighter2HPText">100/100</div>
+                    </div>
+                    <div class="stats-display" id="fighter2Stats"></div>
+                </div>
+            </div>
+
+            <div class="combat-log" id="combatLog">
+                <div class="log-entry">
+                    <strong style="color:#DC143C;">Sistema de Combate Iniciado</strong><br>
+                    Que a batalha comece!
+                </div>
+            </div>
+
+            <div class="actions-panel">
+                <div class="turn-indicator" id="turnIndicator">
+                    <h3 id="turnText">Turno do Lutador 1</h3>
+                </div>
+
+                <h3 style="color:#DC143C; margin-bottom:15px;">Ações Básicas</h3>
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="executeAction('attack')">👊 Ataque Básico</button>
+                    <button class="action-btn" onclick="executeAction('heavy')">💥 Ataque Pesado</button>
+                    <button class="action-btn" onclick="executeAction('defend')">🛡️ Defender</button>
+                    <button class="action-btn" onclick="executeAction('dodge')">💨 Esquivar</button>
+                </div>
+
+                <h3 style="color:#DC143C; margin:20px 0 15px;">Habilidades Especiais</h3>
+                <div class="abilities-grid" id="abilitiesGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="api-helper.js"></script>
+    <script>
+        let fighter1 = null;
+        let fighter2 = null;
+        let currentTurn = 1;
+        let combatActive = false;
+        let defenseBonus = { 1: 0, 2: 0 };
+        let dodgeActive = { 1: false, 2: false };
+
+        async function loadCharacters() {
+            try {
+                const characters = await apiCall('/characters');
+                const approved = characters.filter(c => c.status === 'aprovado');
+                
+                const select1 = document.getElementById('player1Select');
+                const select2 = document.getElementById('player2Select');
+                
+                approved.forEach(char => {
+                    const option1 = new Option(`${char.name} (${char.race})`, char.id);
+                    const option2 = new Option(`${char.name} (${char.race})`, char.id);
+                    select1.add(option1);
+                    select2.add(option2);
+                });
+            } catch(error) {
+                console.error('Erro ao carregar personagens:', error);
+            }
+        }
+
+        async function startCombat() {
+            const p1Id = document.getElementById('player1Select').value;
+            const p2Id = document.getElementById('player2Select').value;
+            
+            if (!p1Id || !p2Id) {
+                alert('Selecione ambos os lutadores!');
+                return;
+            }
+            
+            if (p1Id === p2Id) {
+                alert('Selecione lutadores diferentes!');
+                return;
+            }
+            
+            try {
+                const characters = await apiCall('/characters');
+                fighter1 = characters.find(c => c.id == p1Id);
+                fighter2 = characters.find(c => c.id == p2Id);
+                
+                if (!fighter1 || !fighter2) {
+                    alert('Erro ao carregar lutadores!');
+                    return;
+                }
+                
+                // Parse stats
+                fighter1.stats = typeof fighter1.stats === 'string' ? JSON.parse(fighter1.stats) : fighter1.stats;
+                fighter2.stats = typeof fighter2.stats === 'string' ? JSON.parse(fighter2.stats) : fighter2.stats;
+                fighter1.currentHP = fighter1.hp;
+                fighter2.currentHP = fighter2.hp;
+                
+                // Parse abilities
+                fighter1.abilities = typeof fighter1.family_abilities === 'string' ? JSON.parse(fighter1.family_abilities) : fighter1.family_abilities;
+                fighter2.abilities = typeof fighter2.family_abilities === 'string' ? JSON.parse(fighter2.family_abilities) : fighter2.family_abilities;
+                
+                if (fighter1.kekkijutsu) {
+                    const kekki1 = typeof fighter1.kekkijutsu === 'string' ? JSON.parse(fighter1.kekkijutsu) : fighter1.kekkijutsu;
+                    fighter1.abilities.push(`🔮 ${kekki1.name}`);
+                }
+                if (fighter2.kekkijutsu) {
+                    const kekki2 = typeof fighter2.kekkijutsu === 'string' ? JSON.parse(fighter2.kekkijutsu) : fighter2.kekkijutsu;
+                    fighter2.abilities.push(`🔮 ${kekki2.name}`);
+                }
+                
+                setupArena();
+                
+            } catch(error) {
+                alert('Erro ao iniciar combate: ' + error.message);
+            }
+        }
+
+        function setupArena() {
+            document.getElementById('setupPhase').style.display = 'none';
+            document.getElementById('combatArena').style.display = 'block';
+            
+            // Fighter 1
+            document.getElementById('fighter1Name').textContent = fighter1.name;
+            document.getElementById('fighter1Avatar').src = fighter1.avatar || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><text y="80" font-size="80">⚔️</text></svg>';
+            document.getElementById('fighter1Stats').innerHTML = generateStatsHTML(fighter1.stats);
+            
+            // Fighter 2
+            document.getElementById('fighter2Name').textContent = fighter2.name;
+            document.getElementById('fighter2Avatar').src = fighter2.avatar || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><text y="80" font-size="80">⚔️</text></svg>';
+            document.getElementById('fighter2Stats').innerHTML = generateStatsHTML(fighter2.stats);
+            
+            // Abilities
+            const currentFighter = currentTurn === 1 ? fighter1 : fighter2;
+            loadAbilities(currentFighter);
+            
+            combatActive = true;
+            updateTurnIndicator();
+        }
+
+        function generateStatsHTML(stats) {
+            return ['STR', 'STA', 'INT', 'AGI', 'SPT'].map(stat => `
+                <div class="stat-item">
+                    <div class="stat-label">${stat}</div>
+                    <div class="stat-value">${stats[stat]}</div>
+                </div>
+            `).join('');
+        }
+
+        function loadAbilities(fighter) {
+            const grid = document.getElementById('abilitiesGrid');
+            grid.innerHTML = '';
+            
+            if (fighter.abilities && fighter.abilities.length > 0) {
+                fighter.abilities.forEach((ability, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'ability-btn';
+                    btn.textContent = ability;
+                    btn.onclick = () => executeAction('ability', ability);
+                    grid.appendChild(btn);
+                });
+            } else {
+                grid.innerHTML = '<div style="color:#888; text-align:center; padding:20px;">Nenhuma habilidade disponível</div>';
+            }
+        }
+
+        function updateTurnIndicator() {
+            const current = currentTurn === 1 ? fighter1 : fighter2;
+            document.getElementById('turnText').textContent = `Turno de ${current.name}`;
+            
+            document.getElementById('fighter1Card').classList.toggle('active', currentTurn === 1);
+            document.getElementById('fighter2Card').classList.toggle('active', currentTurn === 2);
+            
+            loadAbilities(current);
+        }
+
+        function executeAction(action, abilityName = null) {
+            if (!combatActive) return;
+            
+            const attacker = currentTurn === 1 ? fighter1 : fighter2;
+            const defender = currentTurn === 1 ? fighter2 : fighter1;
+            const attackerId = currentTurn;
+            const defenderId = currentTurn === 1 ? 2 : 1;
+            
+            let result = '';
+            let damage = 0;
+            let logClass = '';
+            
+            if (action === 'attack') {
+                const attackPower = attacker.stats.STR + Math.floor(Math.random() * 10);
+                const defense = defender.stats.STA + defenseBonus[defenderId];
+                
+                if (dodgeActive[defenderId]) {
+                    const dodgeChance = defender.stats.AGI;
+                    if (Math.random() * 100 < dodgeChance) {
+                        result = `${attacker.name} tentou atacar, mas ${defender.name} esquivou com agilidade!`;
+                        logClass = 'miss';
+                        dodgeActive[defenderId] = false;
+                    } else {
+                        damage = Math.max(5, attackPower - defense);
+                        result = `${attacker.name} acerta um golpe em ${defender.name}! Dano: ${damage}`;
+                        dodgeActive[defenderId] = false;
+                    }
+                } else {
+                    damage = Math.max(5, attackPower - defense);
+                    
+                    if (Math.random() < 0.15) {
+                        damage = Math.floor(damage * 1.5);
+                        result = `💥 CRÍTICO! ${attacker.name} acerta um golpe devastador em ${defender.name}! Dano: ${damage}`;
+                        logClass = 'critical';
+                    } else {
+                        result = `${attacker.name} acerta um golpe em ${defender.name}! Dano: ${damage}`;
+                    }
+                }
+                
+            } else if (action === 'heavy') {
+                const attackPower = (attacker.stats.STR * 1.5) + Math.floor(Math.random() * 15);
+                const defense = defender.stats.STA + defenseBonus[defenderId];
+                
+                if (Math.random() < 0.3) {
+                    result = `${attacker.name} tentou um ataque pesado mas errou!`;
+                    logClass = 'miss';
+                } else {
+                    damage = Math.max(10, attackPower - defense);
+                    result = `${attacker.name} executa um ataque pesado poderoso! Dano: ${damage}`;
+                    logClass = 'critical';
+                }
+                
+            } else if (action === 'defend') {
+                defenseBonus[attackerId] = Math.floor(attacker.stats.STA * 0.5);
+                result = `${attacker.name} assume uma postura defensiva! (+${defenseBonus[attackerId]} defesa no próximo turno)`;
+                
+            } else if (action === 'dodge') {
+                dodgeActive[attackerId] = true;
+                result = `${attacker.name} prepara-se para esquivar do próximo ataque!`;
+                
+            } else if (action === 'ability') {
+                const basePower = attacker.stats.SPT + attacker.stats.INT;
+                damage = Math.floor(basePower * 0.8) + Math.floor(Math.random() * 20);
+                result = `${attacker.name} usa "${abilityName}"! Dano especial: ${damage}`;
+                logClass = 'critical';
+            }
+            
+            // Aplicar dano
+            if (damage > 0) {
+                if (currentTurn === 1) {
+                    fighter2.currentHP = Math.max(0, fighter2.currentHP - damage);
+                    updateHP(2, fighter2.currentHP, fighter2.hp);
+                } else {
+                    fighter1.currentHP = Math.max(0, fighter1.currentHP - damage);
+                    updateHP(1, fighter1.currentHP, fighter1.hp);
+                }
+            }
+            
+            addLog(result, logClass);
+            
+            // Reset de bônus temporários
+            if (action !== 'defend') {
+                defenseBonus[attackerId] = 0;
+            }
+            
+            // Verificar vitória
+            if (fighter1.currentHP <= 0 || fighter2.currentHP <= 0) {
+                endCombat();
+                return;
+            }
+            
+            // Próximo turno
+            currentTurn = currentTurn === 1 ? 2 : 1;
+            updateTurnIndicator();
+        }
+
+        function updateHP(fighter, current, max) {
+            const percentage = (current / max) * 100;
+            document.getElementById(`fighter${fighter}HP`).style.width = percentage + '%';
+            document.getElementById(`fighter${fighter}HPText`).textContent = `${current}/${max}`;
+        }
+
+        function addLog(message, className = '') {
+            const log = document.getElementById('combatLog');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${className}`;
+            entry.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong><br>${message}`;
+            log.insertBefore(entry, log.firstChild);
+        }
+
+        function endCombat() {
+            combatActive = false;
+            const winner = fighter1.currentHP > 0 ? fighter1 : fighter2;
+            
+            const banner = document.getElementById('winnerBanner');
+            banner.innerHTML = `
+                <h2>🏆 VITÓRIA!</h2>
+                <p>${winner.name} venceu o combate!</p>
+                <button class="btn-start" style="margin-top:20px;" onclick="location.reload()">🔄 Nova Batalha</button>
+            `;
+            banner.style.display = 'block';
+            
+            addLog(`🏆 ${winner.name} venceu a batalha!`, 'critical');
+        }
+
+        window.addEventListener('load', loadCharacters);
+    </script>
+</body>
+</html>

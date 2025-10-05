@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Demon Blood RPG - Painel do Jogador</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            background-image: 
+                radial-gradient(ellipse at top, rgba(139, 0, 0, 0.2) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom, rgba(139, 0, 0, 0.15) 0%, transparent 50%);
+            min-height: 100vh;
+            color: #fff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(45deg, transparent 48%, rgba(220, 20, 60, 0.02) 50%, transparent 52%),
+                linear-gradient(-45deg, transparent 48%, rgba(220, 20, 60, 0.02) 50%, transparent 52%);
+            background-size: 30px 30px;
+            animation: backgroundScroll 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes backgroundScroll {
+            0% { background-position: 0 0, 0 0; }
+            100% { background-position: 30px 30px, -30px -30px; }
+        }
+
+        .navbar {
+            background: rgba(20, 20, 20, 0.98);
+            border-bottom: 3px solid rgba(220, 20, 60, 0.5);
+            padding: 15px 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8), 0 0 50px rgba(220, 20, 60, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .navbar-brand {
+            font-size: 22px;
+            font-weight: 900;
+            color: #DC143C;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(220, 20, 60, 0.8);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                text-shadow: 0 0 20px rgba(220, 20, 60, 0.8);
+            }
+            50% { 
+                text-shadow: 0 0 30px rgba(220, 20, 60, 1), 0 0 60px rgba(220, 20, 60, 0.6);
+            }
+        }
+
+        .navbar-brand::before {
+            content: '🩸 ';
+            display: inline-block;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #DC143C 0%, #8B0000 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220, 20, 60, 0.4);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220, 20, 60, 0.6);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-card {
+            background: rgba(20, 20, 20, 0.95);
+            border: 3px solid rgba(220, 20, 60, 0.4);
+            padding: 30px 25px;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.9);
+            margin-bottom: 25px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(220, 20, 60, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .welcome-card h1 {
+            color: #DC143C;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-shadow: 0 0 20px rgba(220, 20, 60, 0.6);
+            font-weight: 900;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-card p {
+            color: #888;
+            font-size: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .character-showcase {
+            background: rgba(20, 20, 20, 0.95);
+            border: 3px solid rgba(220, 20, 60, 0.4);
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.9), 0 0 80px rgba(220, 20, 60, 0.15);
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+        }
+
+        .character-showcase-header {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .character-avatar-large {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 4px solid #DC143C;
+            object-fit: cover;
+            box-shadow: 0 0 30px rgba(220, 20, 60, 0.6), 0 0 60px rgba(220, 20, 60, 0.3);
+            animation: avatarGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes avatarGlow {
+            0%, 100% {
+                box-shadow: 0 0 30px rgba(220, 20, 60, 0.6), 0 0 60px rgba(220, 20, 60, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(220, 20, 60, 0.8), 0 0 80px rgba(220, 20, 60, 0.5);
+            }
+        }
+
+        .character-main-info {
+            flex: 1;
+        }
+
+        .character-name-display {
+            color: #DC143C;
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(220, 20, 60, 0.6);
+        }
+
+        .character-basic-info {
+            color: #ccc;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .stats-showcase {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(220, 20, 60, 0.4);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            border-color: #DC143C;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(220, 20, 60, 0.4);
+        }
+
+        .stat-name {
+            color: #888;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            color: #DC143C;
+            font-size: 28px;
+            font-weight: 900;
+            text-shadow: 0 0 15px rgba(220, 20, 60, 0.5);
+        }
+
+        .hp-bar-container {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(220, 20, 60, 0.4);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .hp-label {
+            color: #DC143C;
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hp-bar {
+            background: rgba(0, 0, 0, 0.7);
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .hp-fill {
+            background: linear-gradient(90deg, #DC143C, #8B0000);
+            height: 100%;
+            border-radius: 15px;
+            transition: width 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hp-fill::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: hpShine 2s infinite;
+        }
+
+        @keyframes hpShine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .hp-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .abilities-showcase {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(220, 20, 60, 0.4);
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .abilities-title {
+            color: #DC143C;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ability-item {
+            background: rgba(220, 20, 60, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #DC143C;
+            margin-bottom: 10px;
+            color: #ccc;
+            transition: all 0.3s ease;
+        }
+
+        .ability-item:hover {
+            background: rgba(220, 20, 60, 0.2);
+            transform: translateX(5px);
+        }
+
+        .section-title {
+            color: #DC143C;
+            font-size: 24px;
+            margin: 40px 0 20px 0;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(220, 20, 60, 0.6);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: fadeInUp 0.6s ease-out 0.4s both;
+        }
+
+        .section-title::before,
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #DC143C, transparent);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            animation: fadeInUp 0.6s ease-out 0.5s both;
+        }
+
+        .card {
+            background: rgba(20, 20, 20, 0.95);
+            border: 2px solid rgba(220, 20, 60, 0.3);
+            padding: 30px;
+            border-radius: 20px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(220, 20, 60, 0.2) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .card:hover::before {
+            width: 300%;
+            height: 300%;
+        }
+
+        .card:hover {
+            border-color: #DC143C;
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 20px 60px rgba(220, 20, 60, 0.5);
+        }
+
+        .card-icon {
+            font-size: 56px;
+            margin-bottom: 15px;
+            display: inline-block;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover .card-icon {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .card h3 {
+            color: #DC143C;
+            margin-bottom: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card p {
+            color: #888;
+            font-size: 14px;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.97);
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: rgba(20, 20, 20, 0.98);
+            border: 3px solid rgba(220, 20, 60, 0.4);
+            margin: 3% auto;
+            padding: 40px;
+            border-radius: 25px;
+            width: 90%;
+            max-width: 900px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9);
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.4s ease-out;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(220, 20, 60, 0.3);
+        }
+
+        .modal-header h2 {
+            color: #DC143C;
+            text-shadow: 0 0 20px rgba(220, 20, 60, 0.6);
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .close-btn {
+            color: #DC143C;
+            font-size: 36px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .close-btn:hover {
+            background: rgba(220, 20, 60, 0.2);
+            transform: rotate(90deg);
+        }
+
+        .avatar-upload {
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .avatar-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 3px solid #DC143C;
+            object-fit: cover;
+            margin: 0 auto 15px;
+            display: block;
+            box-shadow: 0 0 30px rgba(220, 20, 60, 0.5);
+        }
+
+        .avatar-placeholder {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 3px dashed rgba(220, 20, 60, 0.5);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: rgba(220, 20, 60, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .avatar-placeholder:hover {
+            border-color: #DC143C;
+            border-style: solid;
+        }
+
+        .btn-primary {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #DC143C 0%, #8B0000 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220, 20, 60, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220, 20, 60, 0.6);
+        }
+
+        .character-item {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(220, 20, 60, 0.3);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .character-item:hover {
+            border-color: #DC143C;
+            box-shadow: 0 10px 40px rgba(220, 20, 60, 0.4);
+        }
+
+        .char-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid #DC143C;
+            object-fit: cover;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(220, 20, 60, 0.4);
+        }
+
+        .char-info {
+            flex: 1;
+        }
+
+        .char-name {
+            color: #DC143C;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .char-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .status-approved {
+            background: rgba(50, 205, 50, 0.2);
+            border: 1px solid rgba(50, 205, 50, 0.5);
+            color: #32CD32;
+        }
+
+        .status-pending {
+            background: rgba(255, 152, 0, 0.2);
+            border: 1px solid rgba(255, 152, 0, 0.5);
+            color: #ff9800;
+        }
+
+        .status-rejected {
+            background: rgba(220, 20, 60, 0.2);
+            border: 1px solid rgba(220, 20, 60, 0.5);
+            color: #DC143C;
+        }
+
+        .shop-item {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(220, 20, 60, 0.3);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .shop-item:hover {
+            border-color: #DC143C;
+            transform: translateY(-5px);
+        }
+
+        .campaign-card {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(220, 20, 60, 0.3);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .campaign-card:hover {
+            border-color: #DC143C;
+        }
+
+        .technique-item {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(220, 20, 60, 0.3);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .technique-item:hover {
+            border-color: #DC143C;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #DC143C;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid rgba(220, 20, 60, 0.3);
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #DC143C;
+            box-shadow: 0 0 20px rgba(220, 20, 60, 0.3);
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                padding: 15px;
+            }
+
+            .navbar-brand {
+                font-size: 18px;
+            }
+
+            .character-showcase-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .character-avatar-large {
+                width: 120px;
+                height: 120px;
+            }
+
+            .character-name-display {
+                font-size: 24px;
+            }
+
+            .stats-showcase {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .character-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .modal-content {
+                padding: 25px;
+                margin: 5% auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .character-showcase {
+                padding: 20px;
+            }
+
+            .stats-showcase {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stat-box {
+                padding: 12px;
+            }
+
+            .stat-value {
+                font-size: 24px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .card-icon {
+                font-size: 42px;
+            }
+        }
+
+        .modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-content::-webkit-scrollbar-track {
+            background: rgba(220, 20, 60, 0.1);
+            border-radius: 10px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+            background: rgba(220, 20, 60, 0.5);
+            border-radius: 10px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb:hover {
+            background: #DC143C;
+        }
+    </style>
+    <nav class="navbar">
+        <div class="navbar-brand">DEMON BLOOD</div>
+        <div style="display:flex; gap:20px; align-items:center; flex-wrap:wrap;">
+            <div style="color:#DC143C; font-weight:700; font-size:16px;" id="userName"></div>
+            <div style="color:#FFD700; font-weight:700; font-size:16px;">💰 <span id="userCoins">0</span></div>
+            <button class="logout-btn" onclick="logout()">Sair</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome-card">
+            <h1 id="welcomeMessage"></h1>
+            <p style="color:#888;">Bem-vindo ao universo Demon Blood!</p>
+        </div>
+
+        <div id="characterShowcase" style="display:none;"></div>
+
+        <div id="announcementsSection" style="display:none;">
+            <h2 class="section-title">📢 Avisos</h2>
+            <div id="announcementsList"></div>
+        </div>
+
+        <h2 class="section-title">🎮 Ações Rápidas</h2>
+        <div class="cards-grid">
+            <div class="card" onclick="openCharacterModal()">
+                <div class="card-icon">⚔️</div>
+                <h3>Criar Novo Personagem</h3>
+                <p>Comece sua jornada criando seu caçador</p>
+            </div>
+
+            <div class="card" onclick="openMyCharacters()">
+                <div class="card-icon">📋</div>
+                <h3>Minhas Fichas</h3>
+                <p>Visualize seus personagens criados</p>
+            </div>
+
+            <div class="card" onclick="openCampaigns()">
+                <div class="card-icon">💥</div>
+                <h3>Campanhas</h3>
+                <p>Veja suas campanhas ativas</p>
+            </div>
+        </div>
+
+        <h2 class="section-title">📚 Recursos</h2>
+        <div class="cards-grid">
+            <div class="card" onclick="openLibrary()">
+                <div class="card-icon">📖</div>
+                <h3>Biblioteca de Técnicas</h3>
+                <p>Consulte respirações e habilidades</p>
+            </div>
+
+            <div class="card" onclick="openDiceRoller()">
+                <div class="card-icon">🎲</div>
+                <h3>Rolador de Dados</h3>
+                <p>Sistema de rolagem para combates</p>
+            </div>
+
+            <div class="card" onclick="openInventory()">
+                <div class="card-icon">🎒</div>
+                <h3>Meu Inventário</h3>
+                <p>Gerencie seus itens</p>
+            </div>
+
+            <div class="card" onclick="openShop()">
+                <div class="card-icon">🪙</div>
+                <h3>Loja</h3>
+                <p>Compre itens com suas moedas</p>
+            </div>
+
+            <div class="card" onclick="openDiary()">
+                <div class="card-icon">📓</div>
+                <h3>Diário</h3>
+                <p>Registre suas aventuras</p>
+            </div>
+
+            <div class="card" onclick="openImportCharacter()">
+                <div class="card-icon">📥</div>
+                <h3>Importar Ficha</h3>
+                <p>Importe um personagem JSON</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Criar Personagem -->
+    <div id="characterModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚔️ Criar Personagem</h2>
+                <button class="close-btn" onclick="closeModal('characterModal')">&times;</button>
+            </div>
+
+            <div class="avatar-upload">
+                <div id="avatarPreview" class="avatar-placeholder" onclick="document.getElementById('avatarInput').click()">
+                    👤
+                </div>
+                <input type="file" id="avatarInput" accept="image/png,image/jpeg" onchange="handleAvatarUpload(event)">
+                <button class="btn-primary" onclick="document.getElementById('avatarInput').click()">📸 Upload Avatar</button>
+            </div>
+
+            <form id="characterForm">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                    <div class="form-group">
+                        <label>Nome</label>
+                        <input type="text" id="charName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Idade</label>
+                        <input type="number" id="charAge" required min="10" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Sexo</label>
+                        <select id="charGender" required>
+                            <option value="">Selecione...</option>
+                            <option value="Masculino">Masculino</option>
+                            <option value="Feminino">Feminino</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Raça</label>
+                        <select id="charRace" required>
+                            <option value="">Selecione...</option>
+                            <option value="Humano">👤 Humano</option>
+                            <option value="Oni">👹 Oni</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>História</label>
+                    <textarea id="charHistory" required style="min-height:100px;"></textarea>
+                </div>
+                <div id="humanAbilitySystem" style="background:rgba(0,0,0,0.6); border:2px solid rgba(220,20,60,0.3); padding:25px; border-radius:15px; text-align:center; margin:25px 0;">
+                    <div style="color:#DC143C; font-weight:700; margin-bottom:18px; font-size:18px;">🎰 ROLETA DE FAMÍLIAS</div>
+                    <div style="background:rgba(0,0,0,0.8); border:3px solid #DC143C; border-radius:15px; padding:25px;">
+                        <div id="displayFamilyName" style="color:#DC143C; font-size:32px; font-weight:900; margin-bottom:12px;">?</div>
+                        <ul id="displayFamilyAbilities" style="color:#ccc; font-size:13px; text-align:left; list-style:none; padding:0;"><li>Clique em Girar Roleta!</li></ul>
+                    </div>
+                    <button type="button" onclick="spinRoulette()" id="spinBtn" class="btn-primary" style="margin-top:18px;">🎰 Girar Roleta</button>
+                    <input type="hidden" id="charFamily" required>
+                </div>
+                
+                <div id="oniAbilitySystem" style="background:rgba(0,0,0,0.6); border:2px solid rgba(139,0,139,0.3); padding:25px; border-radius:15px; text-align:center; margin:25px 0; display:none;">
+                    <div style="color:#8B008B; font-weight:700; margin-bottom:18px; font-size:18px;">👹 ROLETA DE KEKKIJUTSU</div>
+                    <div style="background:rgba(0,0,0,0.8); border:3px solid #8B008B; border-radius:15px; padding:25px;">
+                        <div id="displayKekkijutsuName" style="color:#8B008B; font-size:32px; font-weight:900; margin-bottom:12px;">?</div>
+                        <div id="displayKekkijutsuDescription" style="color:#ccc; font-size:13px; text-align:left; margin-bottom:12px; min-height:50px;">Clique em Girar Roleta!</div>
+                        <ul id="displayKekkijutsuAbilities" style="color:#ccc; font-size:13px; text-align:left; list-style:none; padding:0;"></ul>
+                    </div>
+                    <button type="button" onclick="spinKekkijutsuRoulette()" id="kekkijutsuSpinBtn" class="btn-primary" style="margin-top:18px; background:linear-gradient(135deg, #8B008B 0%, #4B0082 100%);">👹 Girar Roleta</button>
+                    <input type="hidden" id="charKekkijutsu" required>
+                </div>
+                <button type="submit" class="btn-primary" id="submitBtn" disabled style="width:100%;">Criar Personagem</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Minhas Fichas -->
+    <div id="myCharactersModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📋 Minhas Fichas</h2>
+                <button class="close-btn" onclick="closeModal('myCharactersModal')">&times;</button>
+            </div>
+            <div id="charactersList"></div>
+        </div>
+    </div>
+
+    <!-- Modal Detalhes da Ficha -->
+    <div id="characterDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="detailCharName"></h2>
+                <button class="close-btn" onclick="closeModal('characterDetailModal')">&times;</button>
+            </div>
+            <div id="characterDetail"></div>
+        </div>
+    </div>
+
+    <!-- Modal Loja -->
+    <div id="shopModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🪙 Loja</h2>
+                <button class="close-btn" onclick="closeModal('shopModal')">&times;</button>
+            </div>
+            <div id="shopItems" class="cards-grid"></div>
+        </div>
+    </div>
+
+    <!-- Modal Campanhas -->
+    <div id="campaignsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💥 Campanhas</h2>
+                <button class="close-btn" onclick="closeModal('campaignsModal')">&times;</button>
+            </div>
+            <div id="campaignsList"></div>
+        </div>
+    </div>
+
+    <!-- Modal Biblioteca -->
+    <div id="libraryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📖 Biblioteca de Técnicas</h2>
+                <button class="close-btn" onclick="closeModal('libraryModal')">&times;</button>
+            </div>
+            <div id="libraryList"></div>
+        </div>
+    </div>
+
+    <!-- Modal Inventário -->
+    <div id="inventoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🎒 Inventário</h2>
+                <button class="close-btn" onclick="closeModal('inventoryModal')">&times;</button>
+            </div>
+            <div id="inventoryList"></div>
+        </div>
+    </div>
+
+    <!-- Modal Rolador de Dados -->
+    <div id="diceModal" class="modal">
+        <div class="modal-content" style="max-width:600px; text-align:center;">
+            <div class="modal-header">
+                <h2>🎲 Rolador de Dados</h2>
+                <button class="close-btn" onclick="closeModal('diceModal')">&times;</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:25px;">
+                <button onclick="rollDice('combat')" style="padding:30px; background:linear-gradient(135deg, #4169E1 0%, #0000CD 100%); color:white; border:none; border-radius:15px; font-size:20px; font-weight:700; cursor:pointer; transition:all 0.3s ease; box-shadow:0 4px 15px rgba(65,105,225,0.4);" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">⚔️ COMBATE</button>
+                <button onclick="rollDice('test')" style="padding:30px; background:linear-gradient(135deg, #DC143C 0%, #8B0000 100%); color:white; border:none; border-radius:15px; font-size:20px; font-weight:700; cursor:pointer; transition:all 0.3s ease; box-shadow:0 4px 15px rgba(220,20,60,0.4);" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">🎯 TESTE</button>
+            </div>
+            <div id="diceResult" style="display:none; margin-top:35px; padding:40px; background:rgba(220,20,60,0.2); border:3px solid #DC143C; border-radius:20px;">
+                <div id="diceNumber" style="font-size:72px; font-weight:900; color:#DC143C; text-shadow:0 0 30px rgba(220,20,60,0.8);"></div>
+                <div id="diceDescription" style="color:#888; margin-top:15px; font-size:16px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Diário -->
+    <div id="diaryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📓 Diário</h2>
+                <button class="close-btn" onclick="closeModal('diaryModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Nova Entrada</label>
+                <textarea id="newDiaryEntry" style="min-height:120px;" placeholder="Escreva sobre sua aventura..."></textarea>
+                <button class="btn-primary" onclick="saveDiaryEntry()" style="width:100%; margin-top:15px;">💾 Salvar</button>
+            </div>
+            <div id="diaryEntries" style="margin-top:35px;"></div>
+        </div>
+    </div>
+
+    <!-- Modal Importar -->
+    <div id="importModal" class="modal">
+        <div class="modal-content" style="max-width:700px;">
+            <div class="modal-header">
+                <h2>📥 Importar Ficha</h2>
+                <button class="close-btn" onclick="closeModal('importModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Cole o JSON da ficha:</label>
+                <textarea id="importJSON" style="min-height:250px; font-family:monospace; font-size:13px;"></textarea>
+                <button class="btn-primary" onclick="importCharacter()" style="width:100%; margin-top:15px;">📥 Importar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="api-helper.js"></script>
+    <script>
+        const FAMILIES = {"Kamado":["Respiração do Sol","Resistência ao sol se Oni","Marca do caçador rápida"],"Kanroji":["Respiração do Amor","30% mais força","Flexibilidade imensa"],"Tokito":["Respiração da Névoa","Mundo transparente rápido","7ª Forma da Névoa"],"Tomioka":["11ª Forma da Água","Respiração da Água rápida"],"Agatsuma":["Estado berserk","50% mais dano no berserk","Respiração do Trovão rápida"],"Rengoku":["20% mais dano em Chamas","9ª Forma das Chamas","Respiração das Chamas rápida"],"Shinazugawa":["Atrai Onis com sangue","Respiração do Vento rápida","Pistola após seleção"],"Hashibiria":["Cabeça de Javali","Respiração da Fera rápida","Muito resistente"],"Kocho":["Ataques com veneno","Imunidade a venenos","Respiração do Inseto rápida"],"Ubuyashiki":["Distribui missões","Queimaduras permanentes"],"Himejima":["Respiração da Pedra rápida","30% mais força"],"Iguro":["15% mais velocidade","Respiração da Serpente rápida"],"Uzui":["Respiração do Som rápida","20% mais força","Artes Shinobi"]};
+
+        const KEKKIJUTSU = {
+            "Kyogai": {
+                title: "🌑 Kyogai (Ex-Lua Inferior 6 – Oni dos Tambores)",
+                description: "Consegue manipular o espaço de sua mansão através dos tambores implantados no corpo.",
+                abilities: [
+                    "Tambor do Peito: cortes invisíveis em forma de garras",
+                    "Tambores dos Membros: rotacionam a sala em diferentes direções",
+                    "Tambor das Costas: teleporta para outro cômodo",
+                    "Estilo: O inimigo se perde facilmente na mansão, ataques de longe"
+                ]
+            },
+            "Rokuro": {
+                title: "🌑 Rokuro (Lua Inferior 2 – inventado)",
+                description: "Orgulhoso, foi insolente até diante de Muzan. Kekkijutsu: Manipulação de Correntes de Sangue.",
+                abilities: [
+                    "Criaria correntes feitas de sangue solidificado",
+                    "Usadas para prender e esmagar inimigos",
+                    "Correntes podem sair de seu corpo ou do chão",
+                    "Se estende em várias direções - estilo agressivo e controlador"
+                ]
+            },
+            "Wakuraba": {
+                title: "🌑 Wakuraba (Lua Inferior 3)",
+                description: "Demonstrou velocidade sobre-humana, rápida o suficiente para quase escapar de Muzan.",
+                abilities: [
+                    "Passos Cortantes: deslocamentos deixam rastro de lâminas de vento invisíveis",
+                    "Corta tudo no caminho durante movimento",
+                    "Velocidade sobre-humana extrema",
+                    "Estilo ninja/rápido focado em fuga e ataques súbitos"
+                ]
+            },
+            "Mukago": {
+                title: "🌑 Mukago (Lua Inferior 4)",
+                description: "Covarde e medrosa, implorou por sua vida diante de Muzan. Kekkijutsu: Manipulação de Sombras.",
+                abilities: [
+                    "Se esconde e se funde às sombras",
+                    "Criação de clones sombrios para confundir inimigos",
+                    "Ataques psicológicos com ilusões",
+                    "Emboscadas e habilidade de esconderijo/fuga"
+                ]
+            },
+            "Rui": {
+                title: "🌑 Rui (Lua Inferior 5 – Oni da Teia de Aranha)",
+                description: "Criação de teias de aranha afiadas como lâminas, resistentes a ponto de cortar aço.",
+                abilities: [
+                    "Teias de aranha afiadas resistentes como aço",
+                    "Pode transformar outros em 'aranhas onis'",
+                    "Criação de falsa 'família' de subordinados",
+                    "Teias defensivas e ofensivas, criação de armadilhas"
+                ]
+            },
+            "Enmu": {
+                title: "🌑 Enmu (Lua Inferior 1 – Oni dos Sonhos)",
+                description: "Coloca inimigos em sono profundo e manipula os sonhos deles.",
+                abilities: [
+                    "Indução de sono profundo em inimigos",
+                    "Manipulação completa dos sonhos",
+                    "Pode matar destruindo o Núcleo Espiritual no subconsciente",
+                    "Fusão com estruturas (como trens) - estilo psicológico e ilusório"
+                ]
+            },
+            "Daki": {
+                title: "🌕 Daki (Lua Superior 6 – Obis Vivos)",
+                description: "Manipula faixas/Obis vivos extremamente afiados.",
+                abilities: [
+                    "Manipulação de faixas/Obis vivos extremamente afiados",
+                    "Pode armazenar pessoas dentro dos obis como presas vivas",
+                    "Versatilidade: ataques ofensivos em área",
+                    "Defesa com escudos flexíveis de tecido"
+                ]
+            },
+            "Gyutaro": {
+                title: "🌕 Gyutaro (Lua Superior 6 – Oni do Sangue Envenenado)",
+                description: "Usa seu sangue como armas, criando foices de sangue venenoso.",
+                abilities: [
+                    "Criação de foices de sangue venenoso",
+                    "Cortes envenenam instantaneamente humanos",
+                    "Combate agressivo com velocidade extrema",
+                    "Foices longas com veneno letal"
+                ]
+            },
+            "Kaigaku": {
+                title: "🌕 Kaigaku (Lua Superior 6 – Respiração Corrompida do Trovão)",
+                description: "Respiração do Trovão corrompida: golpes de espada liberam raios negros destrutivos.",
+                abilities: [
+                    "Respiração do Trovão corrompida",
+                    "Golpes de espada liberam raios negros destrutivos",
+                    "Mais instável que Zenitsu",
+                    "Brutalmente poderoso com eletricidade demoníaca"
+                ]
+            },
+            "Gyokko": {
+                title: "🌕 Gyokko (Lua Superior 5 – Oni dos Vasos)",
+                description: "Cria vasos demoníacos que invocam criaturas aquáticas deformadas.",
+                abilities: [
+                    "Criação de vasos demoníacos invocadores",
+                    "Invoca criaturas aquáticas deformadas",
+                    "Pode aprisionar inimigos dentro de vasos cheios de água",
+                    "Movimento entre vasos e modificação da própria forma"
+                ]
+            },
+            "Hantengu": {
+                title: "🌕 Hantengu (Lua Superior 4 – Oni das Emoções)",
+                description: "Cria clones de emoções independentes com poderes únicos.",
+                abilities: [
+                    "Clone da Raiva: controle de relâmpagos",
+                    "Clone da Alegria: manipulação de vento",
+                    "Clone da Tristeza: ataques sônicos",
+                    "Clone do Prazer: ondas e rajadas - Forma final Zohakuten: dragões de madeira gigantes"
+                ]
+            },
+            "Akaza": {
+                title: "🌕 Akaza (Lua Superior 3 – Oni das Artes Marciais)",
+                description: "Técnica de Destruição Compassiva: cria ondas de choque azuis com seus golpes.",
+                abilities: [
+                    "Técnica de Destruição Compassiva: ondas de choque azuis",
+                    "Bússola de Combate: previsão de ataques inimigos",
+                    "Instinto de batalha aprimorado",
+                    "Combate corpo a corpo puro, eficiente contra Hashiras"
+                ]
+            },
+            "Doma": {
+                title: "🌕 Dōma (Lua Superior 2 – Oni do Gelo)",
+                description: "Manipulação de gelo demoníaco que corrói por dentro.",
+                abilities: [
+                    "Manipulação de gelo demoníaco",
+                    "Pode congelar pessoas, criar lótus de gelo e estátuas",
+                    "Rajadas congelantes em área",
+                    "Pó de gelo entra no pulmão, corroendo por dentro"
+                ]
+            },
+            "Kokushibo": {
+                title: "🌕 Kokushibō (Lua Superior 1 – Oni da Lua)",
+                description: "Cria uma espada viva de carne a partir do corpo. Respiração da Lua com técnicas demoníacas.",
+                abilities: [
+                    "Criação de espada viva de carne do próprio corpo",
+                    "Respiração da Lua: cortes lunares múltiplos e caóticos",
+                    "Ondas de energia cortante como crescentes lunares",
+                    "Combinação de esgrima com técnicas demoníacas"
+                ]
+            },
+            "Muzan": {
+                title: "👑 Muzan Kibutsuji (Rei dos Onis)",
+                description: "Controle total: metamorfose, controle celular absoluto e domínio sobre todos os onis.",
+                abilities: [
+                    "Metamorfose total (aparência, voz e gênero)",
+                    "Controle celular absoluto: tentáculos, lâminas, chicotes",
+                    "Regeneração instantânea completa",
+                    "Controle sobre Onis: injeta sangue, cria ou destrói subordinados",
+                    "Forma final: incontáveis tentáculos/lâminas farpadas com alcance absurdo"
+                ]
+            }
+        };
+
+        let selectedFamily = null;
+        let selectedKekkijutsu = null;
+        let isSpinning = false;
+        let isKekkijutsuSpinning = false;
+        let avatarBase64 = null;
+
+        function checkAuth() {
+            const currentUser = localStorage.getItem('rpg_current_user');
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return null;
+            }
+            const user = JSON.parse(currentUser);
+            if (user.isAdmin) {
+                window.location.href = 'admin.html';
+                return null;
+            }
+            return user;
+        }
+
+        async function loadUserInfo() {
+            const user = checkAuth();
+            if (!user) return;
+            
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('welcomeMessage').textContent = `Olá, ${user.name}!`;
+            
+            try {
+                const coinsData = await apiCall(`/coins/${encodeURIComponent(user.email)}`);
+                document.getElementById('userCoins').textContent = coinsData.coins;
+            } catch(error) {
+                console.error('Erro ao carregar moedas:', error);
+            }
+            
+            loadAnnouncements();
+            loadApprovedCharacter();
+        }
+
+        async function loadApprovedCharacter() {
+            const user = JSON.parse(localStorage.getItem('rpg_current_user'));
+            
+            try {
+                const allCharacters = await apiCall('/characters');
+                const approvedChars = allCharacters.filter(c => c.user_email === user.email && c.status === 'aprovado');
+                
+                if (approvedChars.length > 0) {
+                    const char = approvedChars[0];
+                    const stats = typeof char.stats === 'string' ? JSON.parse(char.stats) : char.stats;
+                    const familyAbilities = typeof char.family_abilities === 'string' ? JSON.parse(char.family_abilities) : char.family_abilities;
+                    const kekkijutsu = char.kekkijutsu ? (typeof char.kekkijutsu === 'string' ? JSON.parse(char.kekkijutsu) : char.kekkijutsu) : null;
+                    const avatar = char.avatar || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150"><text y="100" font-size="100">👤</text></svg>';
+                    
+                    // Dynamic title based on race
+                    const raceIcon = char.race === 'Oni' ? '👹' : '⚔️';
+                    const titleText = char.race === 'Oni' ? 'SEU ONI' : 'SEU PERSONAGEM';
+                    
+                    let html = `
+                        <div class="character-showcase">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; flex-wrap:wrap; gap:15px;">
+                                <h2 style="color:#DC143C; font-size:24px; font-weight:800; text-shadow:0 0 20px rgba(220,20,60,0.6);">${raceIcon} ${titleText}</h2>
+                                ${approvedChars.length > 1 ? '<button class="btn-primary" onclick="openMyCharacters()" style="padding:10px 20px; font-size:14px;">Ver Todas</button>' : ''}
+                            </div>
+                            <div class="character-showcase-header">
+                                <img src="${avatar}" class="character-avatar-large">
+                                <div class="character-main-info">
+                                    <div class="character-name-display">${char.name}</div>
+                                    <div class="character-basic-info">
+                                        🎂 ${char.age} anos • ${char.gender} • ${char.race}<br>
+                                        ${char.race === 'Oni' ? '👹 Oni' : `🏠 Família ${char.family}`}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="stats-showcase">
+                                ${['STR','STA','INT','AGI','SPT'].map(stat => `
+                                    <div class="stat-box">
+                                        <div class="stat-name">${stat}</div>
+                                        <div class="stat-value">${stats[stat]}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            
+                            <div class="hp-bar-container">
+                                <div class="hp-label">❤️ PONTOS DE VIDA</div>
+                                <div class="hp-bar">
+                                    <div class="hp-fill" style="width:${char.hp}%;">
+                                        <div class="hp-text">${char.hp}/100</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${char.race === 'Oni' && kekkijutsu ? `
+                            <div class="abilities-showcase" style="border:2px solid rgba(139,0,139,0.4); background:rgba(139,0,139,0.05);">
+                                <div class="abilities-title" style="color:#8B008B;">👹 Kekkijutsu</div>
+                                <div style="background:rgba(139,0,139,0.1); padding:15px; border-radius:12px; margin-bottom:15px; border-left:4px solid #8B008B;">
+                                    <div style="color:#8B008B; font-size:18px; font-weight:700; margin-bottom:8px;">${kekkijutsu.title}</div>
+                                    <div style="color:#ccc; font-size:14px; margin-bottom:12px; line-height:1.4;">${kekkijutsu.description}</div>
+                                </div>
+                                ${kekkijutsu.abilities.map(ability => `
+                                    <div class="ability-item" style="background:rgba(139,0,139,0.15); border-left-color:#8B008B;">• ${ability}</div>
+                                `).join('')}
+                            </div>
+                            ` : char.race === 'Humano' && familyAbilities.length > 0 ? `
+                            <div class="abilities-showcase">
+                                <div class="abilities-title">✨ Habilidades da Família</div>
+                                ${familyAbilities.map(ability => `
+                                    <div class="ability-item">• ${ability}</div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+                        </div>
+                    `;
+                    
+                    document.getElementById('characterShowcase').innerHTML = html;
+                    document.getElementById('characterShowcase').style.display = 'block';
+                }
+            } catch(error) {
+                console.error('Erro ao carregar personagem:', error);
+            }
+        }
+
+        async function loadAnnouncements() {
+            try {
+                const announcements = await apiCall('/announcements');
+                const section = document.getElementById('announcementsSection');
+                
+                if (announcements.length === 0) {
+                    section.style.display = 'none';
+                    return;
+                }
+                
+                section.style.display = 'block';
+                let html = '';
+                announcements.forEach(ann => {
+                    html += `<div style="background:linear-gradient(135deg, rgba(220,20,60,0.2) 0%, rgba(139,0,0,0.2) 100%); border:2px solid rgba(220,20,60,0.4); padding:25px; border-radius:15px; margin-bottom:20px; animation:fadeInUp 0.6s ease-out;">
+                        <h3 style="color:#DC143C; margin-bottom:10px; font-size:20px; font-weight:700;">📢 ${ann.title}</h3>
+                        <p style="color:#ccc; margin:0; line-height:1.6;">${ann.text}</p>
+                    </div>`;
+                });
+                document.getElementById('announcementsList').innerHTML = html;
+            } catch(error) {
+                console.error('Erro ao carregar avisos:', error);
+            }
+        }
+
+        function handleAvatarUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                avatarBase64 = e.target.result;
+                document.getElementById('avatarPreview').innerHTML = `<img src="${avatarBase64}" class="avatar-preview">`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleRaceChange() {
+            const race = document.getElementById('charRace').value;
+            const humanSystem = document.getElementById('humanAbilitySystem');
+            const oniSystem = document.getElementById('oniAbilitySystem');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (race === 'Humano') {
+                humanSystem.style.display = 'block';
+                oniSystem.style.display = 'none';
+                
+                document.getElementById('charFamily').removeAttribute('required');
+                document.getElementById('charKekkijutsu').setAttribute('required', '');
+                
+                // Reset kekkijutsu
+                selectedKekkijutsu = null;
+                document.getElementById('charKekkijutsu').value = '';
+                document.getElementById('kekkijutsuSpinBtn').textContent = '👹 Girar Roleta';
+                document.getElementById('kekkijutsuSpinBtn').style.background = 'linear-gradient(135deg, #8B008B 0%, #4B0082 100%)';
+                
+                // Enable submit if family is selected
+                submitBtn.disabled = !selectedFamily;
+            } else if (race === 'Oni') {
+                humanSystem.style.display = 'none';
+                oniSystem.style.display = 'block';
+                
+                document.getElementById('charKekkijutsu').removeAttribute('required');
+                document.getElementById('charFamily').setAttribute('required', '');
+                
+                // Reset family
+                selectedFamily = null;
+                document.getElementById('charFamily').value = '';
+                document.getElementById('spinBtn').textContent = '🎰 Girar Roleta';
+                document.getElementById('spinBtn').style.background = 'linear-gradient(135deg, #DC143C 0%, #8B0000 100%)';
+                
+                // Enable submit if kekkijutsu is selected
+                submitBtn.disabled = !selectedKekkijutsu;
+            } else {
+                humanSystem.style.display = 'none';
+                oniSystem.style.display = 'none';
+                submitBtn.disabled = true;
+            }
+        }
+
+        function spinKekkijutsuRoulette() {
+            if (isKekkijutsuSpinning) return;
+            isKekkijutsuSpinning = true;
+            const spinBtn = document.getElementById('kekkijutsuSpinBtn');
+            spinBtn.disabled = true;
+            spinBtn.textContent = '👹 Girando...';
+            
+            const kekkijutsuNames = Object.keys(KEKKIJUTSU);
+            let counter = 0;
+            const interval = setInterval(() => {
+                const randomKekkijutsu = kekkijutsuNames[Math.floor(Math.random() * kekkijutsuNames.length)];
+                const kekkijutsuData = KEKKIJUTSU[randomKekkijutsu];
+                document.getElementById('displayKekkijutsuName').textContent = kekkijutsuData.title;
+                document.getElementById('displayKekkijutsuDescription').textContent = kekkijutsuData.description;
+                document.getElementById('displayKekkijutsuAbilities').innerHTML = kekkijutsuData.abilities.map(a => `<li>• ${a}</li>`).join('');
+                counter++;
+                if (counter >= 20) {
+                    clearInterval(interval);
+                    const finalKekkijutsu = kekkijutsuNames[Math.floor(Math.random() * kekkijutsuNames.length)];
+                    const finalData = KEKKIJUTSU[finalKekkijutsu];
+                    selectedKekkijutsu = finalKekkijutsu;
+                    document.getElementById('displayKekkijutsuName').textContent = finalData.title;
+                    document.getElementById('displayKekkijutsuDescription').textContent = finalData.description;
+                    document.getElementById('displayKekkijutsuAbilities').innerHTML = finalData.abilities.map(a => `<li>• ${a}</li>`).join('');
+                    document.getElementById('charKekkijutsu').value = JSON.stringify({
+                        name: finalKekkijutsu,
+                        title: finalData.title,
+                        description: finalData.description,
+                        abilities: finalData.abilities
+                    });
+                    spinBtn.textContent = '✅ Kekkijutsu Sorteado!';
+                    spinBtn.style.background = 'linear-gradient(135deg, #32CD32 0%, #228B22 100%)';
+                    document.getElementById('submitBtn').disabled = false;
+                    isKekkijutsuSpinning = false;
+                }
+            }, 100);
+        }
+
+        // Add race change event listener
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('charRace').addEventListener('change', handleRaceChange);
+        });
+
+        function spinRoulette() {
+            if (isSpinning) return;
+            isSpinning = true;
+            const spinBtn = document.getElementById('spinBtn');
+            spinBtn.disabled = true;
+            spinBtn.textContent = '🎰 Girando...';
+            const familyNames = Object.keys(FAMILIES);
+            let counter = 0;
+            const interval = setInterval(() => {
+                const randomFamily = familyNames[Math.floor(Math.random() * familyNames.length)];
+                document.getElementById('displayFamilyName').textContent = randomFamily;
+                document.getElementById('displayFamilyAbilities').innerHTML = FAMILIES[randomFamily].map(a => `<li>• ${a}</li>`).join('');
+                counter++;
+                if (counter >= 20) {
+                    clearInterval(interval);
+                    const finalFamily = familyNames[Math.floor(Math.random() * familyNames.length)];
+                    selectedFamily = finalFamily;
+                    document.getElementById('displayFamilyName').textContent = finalFamily;
+                    document.getElementById('displayFamilyAbilities').innerHTML = FAMILIES[finalFamily].map(a => `<li>• ${a}</li>`).join('');
+                    document.getElementById('charFamily').value = finalFamily;
+                    spinBtn.textContent = '✅ Família Sorteada!';
+                    spinBtn.style.background = 'linear-gradient(135deg, #32CD32 0%, #228B22 100%)';
+                    document.getElementById('submitBtn').disabled = false;
+                    isSpinning = false;
+                }
+            }, 100);
+        }
+
+        function openCharacterModal() {
+            document.getElementById('characterModal').style.display = 'block';
+        }
+
+        document.getElementById('characterForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const user = JSON.parse(localStorage.getItem('rpg_current_user'));
+            const race = document.getElementById('charRace').value;
+            
+            let character = {
+                userId: user.email,
+                name: document.getElementById('charName').value,
+                age: document.getElementById('charAge').value,
+                gender: document.getElementById('charGender').value,
+                race: race,
+                history: document.getElementById('charHistory').value,
+                avatar: avatarBase64,
+                stats: { STR: 10, STA: 10, INT: 10, AGI: 10, SPT: 10 },
+                hp: 100,
+                status: 'pendente'
+            };
+
+            if (race === 'Humano') {
+                character.family = document.getElementById('charFamily').value;
+                character.familyAbilities = FAMILIES[document.getElementById('charFamily').value];
+                character.kekkijutsu = null;
+            } else if (race === 'Oni') {
+                character.family = 'Oni';
+                character.familyAbilities = [];
+                character.kekkijutsu = JSON.parse(document.getElementById('charKekkijutsu').value);
+            }
+            
+            try {
+                await apiCall('/characters', 'POST', character);
+                alert('✅ Personagem enviado para aprovação!');
+                closeModal('characterModal');
+                document.getElementById('characterForm').reset();
+                avatarBase64 = null;
+                selectedFamily = null;
+                selectedKekkijutsu = null;
+                
+                // Reset both systems
+                document.getElementById('humanAbilitySystem').style.display = 'none';
+                document.getElementById('oniAbilitySystem').style.display = 'none';
+                document.getElementById('submitBtn').disabled = true;
+                document.getElementById('avatarPreview').innerHTML = '👤';
+                document.getElementById('avatarPreview').className = 'avatar-placeholder';
+                
+                // Reset family system
+                document.getElementById('spinBtn').textContent = '🎰 Girar Roleta';
+                document.getElementById('spinBtn').style.background = 'linear-gradient(135deg, #DC143C 0%, #8B0000 100%)';
+                document.getElementById('displayFamilyName').textContent = '?';
+                document.getElementById('displayFamilyAbilities').innerHTML = '<li>Clique em Girar Roleta!</li>';
+                
+                // Reset kekkijutsu system  
+                document.getElementById('kekkijutsuSpinBtn').textContent = '👹 Girar Roleta';
+                document.getElementById('kekkijutsuSpinBtn').style.background = 'linear-gradient(135deg, #8B008B 0%, #4B0082 100%)';
+                document.getElementById('displayKekkijutsuName').textContent = '?';
+                document.getElementById('displayKekkijutsuDescription').textContent = 'Clique em Girar Roleta!';
+                document.getElementById('displayKekkijutsuAbilities').innerHTML = '';
+            } catch(error) {
+                alert('❌ Erro: ' + error.message);
+            }
+        });
+
+        async function openMyCharacters() {
+            const user = JSON.parse(localStorage.getItem('rpg_current_user'));
+            
+            try {
+                const allCharacters = await apiCall('/characters');
+                const myChars = allCharacters.filter(c => c.user_email === user.email);
+                
+                let html = '';
+                if (myChars.length === 0) {
+                    html = '<div style="text-align:center; color:#666; padding:50px; font-size:18px;">Você não tem personagens</div>';
+                } else {
+                    myChars.forEach(char => {
+                        const statusClass = char.status === 'aprovado' ? 'status-approved' : char.status === 'pendente' ? 'status-pending' : 'status-rejected';
+                        const statusText = char.status === 'aprovado' ? '✅ Aprovado' : char.status === 'pendente' ? '⏳ Pendente' : '❌ Rejeitado';
+                        const avatar = char.avatar || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><text y="50" font-size="50">👤</text></svg>';
+                        
+                        html += `
+                            <div class="character-item" onclick="viewCharacter(${char.id})">
+                                <img src="${avatar}" class="char-avatar">
+                                <div class="char-info">
+                                    <div class="char-name">${char.name}</div>
+                                    <div style="color:#888; font-size:14px;">${char.age} anos • ${char.race} • Família ${char.family}</div>
+                                    <span class="char-status ${statusClass}">${statusText}</span>
+                                </div>
+                                ${char.status === 'aprovado' ? `
+                                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                                    <button onclick="event.stopPropagation(); exportCharacter(${char.id}, 'json')" class="btn-primary" style="padding:10px 20px; font-size:14px;">📄 JSON</button>
+                                    <button onclick="event.stopPropagation(); exportCharacter(${char.id}, 'pdf')" class="btn-primary" style="padding:10px 20px; font-size:14px;">📕 PDF</button>
+                                </div>` : ''}
+                            </div>
+                        `;
+                    });
+                }
+                document.getElementById('charactersList').innerHTML = html;
+                document.getElementById('myCharactersModal').style.display = 'block';
+            } catch(error) {
+                alert('❌ Erro: ' + error.message);
+            }
+        }
+
+        async function viewCharacter(id) {
+            try {
+                const characters = await apiCall('/characters');
+                const char = characters.find(c => c.id === id);
+                if (!char || char.status !== 'aprovado') return;
+                
+                const stats = typeof char.stats === 'string' ? JSON.parse(char.stats) : char.stats;
+                const familyAbilities = typeof char.family_abilities === 'string' ? JSON.parse(char.family_abilities) : char.family_abilities;
+                
+                document.getElementById('detailCharName').textContent = char.name;
+                const avatar = char.avatar || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150"><text y="100" font-size="100">👤</text></svg>';
+                
+                let html = `
+                    <div style="text-align:center; margin-bottom:25px;">
+                        <img src="${avatar}" style="width:150px; height:150px; border-radius:50%; border:4px solid #DC143C; object-fit:cover; box-shadow:0 0 30px rgba(220,20,60,0.5);">
+                    </div>
+                    <div style="background:rgba(0,0,0,0.6); padding:25px; border-radius:15px; border:2px solid rgba(220,20,60,0.3); margin-bottom:25px;">
+                        <div style="color:#888; margin-bottom:18px; line-height:1.8;">🎂 ${char.age} anos • ${char.gender} • ${char.race} • 🏠 ${char.family}</div>
+                        <div style="color:#ccc; line-height:1.6;"><strong style="color:#DC143C;">História:</strong> ${char.history}</div>
+                    </div>
+                    <h3 style="color:#DC143C; margin-bottom:18px; font-size:20px; font-weight:700;">💪 ATRIBUTOS</h3>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:15px; margin-bottom:25px;">
+                        ${['STR','STA','INT','AGI','SPT'].map(stat => `
+                            <div style="background:rgba(0,0,0,0.6); border:2px solid rgba(220,20,60,0.4); padding:18px; border-radius:12px; text-align:center;">
+                                <div style="color:#888; font-size:13px; font-weight:600; margin-bottom:8px;">${stat}</div>
+                                <div style="color:#DC143C; font-size:28px; font-weight:900; text-shadow:0 0 15px rgba(220,20,60,0.5);">${stats[stat]}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="background:rgba(220,20,60,0.1); padding:20px; border-radius:12px; border:2px solid rgba(220,20,60,0.3);">
+                        <div style="color:#DC143C; font-weight:700; font-size:16px; margin-bottom:12px;">❤️ HP: ${char.hp}/100</div>
+                        <div style="background:rgba(0,0,0,0.7); height:25px; border-radius:15px; overflow:hidden;">
+                            <div style="background:linear-gradient(90deg, #DC143C, #8B0000); height:100%; width:${char.hp}%; border-radius:15px;"></div>
+                        </div>
+                    </div>
+                    <h3 style="color:#DC143C; margin:25px 0 18px; font-size:20px; font-weight:700;">✨ HABILIDADES</h3>
+                    <div>
+                        ${familyAbilities.map(a => `
+                            <div style="background:rgba(220,20,60,0.1); padding:15px; border-radius:10px; border-left:4px solid #DC143C; margin-bottom:12px; color:#ccc;">• ${a}</div>
+                        `).join('')}
+                    </div>
+                `;
+                
+                document.getElementById('characterDetail').innerHTML = html;
+                closeModal('myCharactersModal');
+                document.getElementById('characterDetailModal').style.display = 'block';
+            } catch(error) {
+                alert('❌ Erro: ' + error.message);
+            }
+        }
+
+        async function exportCharacter(id, format) {
+            try {
+                const characters = await apiCall('/characters');
+                const char = characters.find(c => c.id === id);
+                if (!char) return;
+                
+                if (format === 'json') {
+                    const dataStr = JSON.stringify(char, null, 2);
+                    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                    const exportFileDefaultName = `${char.name}_ficha.json`;
+                    const linkElement = document.createElement('a');
+                    linkElement.setAttribute('href', dataUri);
+                    linkElement.setAttribute('download', exportFileDefaultName);
+                    linkElement.click();
+                } else if (format === 'pdf') {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF();
+                    const stats = typeof char.stats === 'string' ? JSON.parse(char.stats) : char.stats;
+                    const familyAbilities = typeof char.family_abilities === 'string' ? JSON.parse(char.family_abilities) : char.family_abilities;
+                    
+                    doc.setFillColor(10, 10, 10);
+                    doc.rect(0, 0, 210, 297, 'F');
+                    
+                    doc.setTextColor(220, 20, 60);
+                    doc.setFontSize(24);
+                    doc.text(char.name, 105, 20, { align: 'center' });
+                    
+                    if (char.avatar) {
+                        try {
+                            doc.addImage(char.avatar, 'PNG', 80, 30, 50, 50, '', 'FAST', 0);
+                        } catch(e) {}
+                    }
+                    
+                    doc.setFontSize(12);
+                    doc.setTextColor(200, 200, 200);
+                    doc.text(`Idade: ${char.age} | Sexo: ${char.gender} | Raça: ${char.race}`, 105, 90, { align: 'center' });
+                    doc.text(`Família: ${char.family}`, 105, 97, { align: 'center' });
+                    
+                    doc.setTextColor(220, 20, 60);
+                    doc.setFontSize(14);
+                    doc.text('ATRIBUTOS', 20, 110);
+                    
+                    doc.setTextColor(200, 200, 200);
+                    doc.setFontSize(11);
+                    let y = 120;
+                    Object.entries(stats).forEach(([key, val]) => {
+                        doc.text(`${key}: ${val}`, 20, y);
+                        y += 7;
+                    });
+                    
+                    doc.text(`HP: ${char.hp}/100`, 20, y + 5);
+                    
+                    doc.setTextColor(220, 20, 60);
+                    doc.setFontSize(14);
+                    doc.text('HABILIDADES', 20, y + 20);
+                    
+                    doc.setTextColor(200, 200, 200);
+                    doc.setFontSize(10);
+                    let yHab = y + 28;
+                    familyAbilities.forEach(hab => {
+                        doc.text(`• ${hab}`, 20, yHab, { maxWidth: 170 });
+                        yHab += 7;
+                    });
+                    
+                    doc.save(`${char.name}_ficha.pdf`);
+                }
+            } catch(error) {
+                alert('❌ Erro: ' + error.message);
+            }
+        }
+
+        function openImportCharacter() {
+            document.getElementById('importModal').style.display = 'block';
+        }
+
+        async function importCharacter() {
+            try {
+                const json = document.getElementById('importJSON').value;
+                const char = JSON.parse(json);
+                const user = JSON.parse(localStorage.getItem('rpg_current_user'));
+                
+                char.userId = user.email;
+                char.status = 'pendente';
+                
+                await apiCall('/characters', 'POST', char);
+                
+                alert('✅ Ficha importada! Aguarde aprovação do admin.');
+                closeModal('importModal');
+                document.getElementById('importJSON').value = '';
+            } catch(e) {
+                alert('❌ JSON inválido!');
+            }
+        }
+
+        async function openShop() {
+            try {
+                const shopItems = await apiCall('/shop');
+                let html = '';
+                
+                if (shopItems.length === 0) {
+                    html = '<div style="text-align:center; color:#666; padding:50px; font-size:18px;">Loja vazia</div>';
+                } else {
+                    shopItems.forEach(item => {
+                        const displayIcon = item.image 
+                            ? `<img src="${item.image}" style="width:80px; height:80px; object-fit:cover; border-radius:12px; margin-bottom:15px;">` 
+                            : `<div style="font-size:56px; margin-bottom:15px;">${item.icon}</div>`;
+                        
+                        html += `
+                            <div class="shop-item">
+                                ${displayIcon}
+                                <div style="color:#DC143C; font-weight:700; font-size:20px; margin-bottom:12px;">${item.name}</div>
+                                <div style="color:#FFD700; font-weight:700; font-size:18px; margin-bottom:15px;">💰 ${item.price} moedas</div>
+                                <button class="btn-primary" onclick="buyItem(${item.id}, ${item.price}, '${item.name}', '${item.icon}')" style="padding:12px 24px;">🛒 Comprar</button>
+                            </div>
+                        `;
+                    });
+                }
+                
+                document.getElementById('shopItems').innerHTML = html;
+                document.getElementById('shopModal').style.display = 'block';
+            } catch(error) {
+                alert('❌ Erro: ' + error.message);
+            }
+        }
+
+        async function buyItem(itemId, price, itemName, itemIcon) {
+            const user = JSON.parse(localStorage.getItem('rpg_current_user'));
+            
+            try {
+                const coinsData = await apiCall(`/coins/${encodeURIComponent(user.email)}`);
+                let coins = coinsData.coins;
+                
+                if (coins < price) {
+                    alert('❌ Moedas insuficientes!');
+                    return;
+                }
+                
+                coins -= price;
+                await apiCall(`/coins/${encodeURIComponent(user.email)}`, 'PUT', { coins });
+                document.getElementById('userCoins').textContent = coins;
+                
+                await apiCall('/inventory', 'POST', {
+                    userEmail: user.email,
+                    itemName: itemName,
+                    icon: itemIcon,
+                    quantity: 1
+                });
+                
+                alert('✅ Item comprado!');
+            } catch(error) {
+                alert('❌ Erro: ' + error.message);
+            }
+        }
+
+        async function openInventory() {
+            const user = JSON.parse(localStorage.getItem('rpg_current_user'));
+            
+            try {
+                const inventory = await apiCall(`/inventory/${encodeURIComponent(user.email)}`);
+                
+                let html = '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:20px;">';
+                
+                if (inventory.length === 0) {
+                    html = '<div style="text-align:center; color:#666; padding:50px; font-size:18px;">Inventário vazio</div>';
+                } else {
+                    inventory.forEach(item => {
+                        html += `
+                            <div style="background:rgba(0,0,0,0.6); border:2px solid rgba(220,20,60,0.3); padding:20px; border-radius:12px; text-align:center; transition:all 0.3s ease;" onmouseover="this.style.borderColor='#DC143C'" onmouseout="this.style.borderColor='rgba(220,20,60,0.3)'">
+                                <div style="font-size:48px; margin-bottom:12px;">${item.icon}</div>
+                                <div style="color:#DC143C; font-weight:700; margin-bottom:8px; font-size:16px;">${item.item_name}</div>
+                                <div style="color:#888; font-size:13px; margin-bottom:12px;">Qtd: ${item.quantity}</div>
+                                <button onclick="removeFromInventory(${item.id})" style="padding:8px 16px; background:rgba(220,20,60,0.3); border:2px solid #DC143C; color:#DC143C; border-radius:8px; cursor:pointer; font-size:12px; font-weight:700; transition:all 0.3s ease;">🗑️ Remover</button>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                }
+                
+                document.getElementById('inventoryList').innerHTML = html;
+                document.getElementById('inventoryModal').style.display = 'block';
+            } catch(error) {
+                alert('❌ Erro: ' + error.message);
+            }
+        }
+
+        async function removeFromInventory(id) {
+            if (!confirm('Remover este item?')) return;
+            
+            try {
+                await apiCall(`/inventory/${id}`, 'DELETE');
+                openInventory();
+            } catch(error) {
+                alert('❌ Erro: ' + error.message);
+            }
+        }
+
+        async function openCampaigns() {
+            try {
+                const campaigns = await apiCall('/campaigns');
+                let html = '';
+                
+                if (campaigns.length === 0) {
+                    html = '<div style="text-align:center; color:#666; padding:50px; font-size:18px;">Nenhuma campanha disponível</div>';
+                } else {
+                    campaigns.forEach(camp => {
+                        html += `
+                            <div class="campaign-card">
+                                <h3 style="color:#DC143C; margin-bottom:12px; font-size:22px; font-weight:700;">${camp.name}</h3>
+                                <p style="color:#ccc; margin-bottom:18px; line-height:1.6;">${camp.description}</p>
+                                <div style="color:#FFD700; font-weight:700; font-size:16px;">🏆 Recompensa: ${camp.reward}</div>
+                            </div>
+                        `;
+                    });
+                }
+                
+                document.getElementById('campaignsList').innerHTML = html;
+                document.getElementById('campaignsModal').style.display = 'block';
+            } catch(error) {
+                alert('❌ Erro: ' + error.message);
+            }
+        }
+
+        async function openLibrary() {
+            try {
+                const techniques = await apiCall('/techniques');
+                let html = '';
+                
+                if (techniques.length === 0) {
+                    html = '<div style="text-align:center; color:#666; padding:50px; font-size:18px;">Biblioteca vazia</div>';
+                } else {
+                    techniques.forEach(tech => {
+                        html += `
+                            <div class="technique-item">
+                                <h4 style="color:#DC143C; margin-bottom:8px; font-size:18px; font-weight:700;">${tech.name}</h4>
+                                <p style="color:#ccc; font-size:14px; margin-bottom:8px; line-height:1.6;">${tech.description}</p>
+                                <div style="color:#888; font-size:13px; font-weight:600;">Tipo: ${tech.type}</div>
+                            </div>
+                        `;
+                    });
+                }
+                
+                document.getElementById('libraryList').innerHTML = html;
+                document.getElementById('libraryModal').style.display = 'block';
+            } catch(error) {
+                alert('❌ Erro: ' + error.message);
+            }
+        }
+
+        function openDiceRoller() {
+            document.getElementById('diceModal').style.display = 'block';
+            document.getElementById('diceResult').style.display = 'none';
+        }
+
+        function rollDice(type) {
+            const roll = Math.floor(Math.random() * 20) + 1;
+            const modifier = Math.floor(Math.random() * 5) + 1;
+            const total = roll + modifier;
+            
+            document.getElementById('diceNumber').textContent = total;
+            document.getElementById('diceDescription').textContent = `🎲 Dado: ${roll} + ${type === 'combat' ? '⚔️' : '🎯'} Mod: ${modifier} = ${total}`;
+            document.getElementById('diceResult').style.display = 'block';
+        }
+
+        function openDiary() {
+            loadDiaryEntries();
+            document.getElementById('diaryModal').style.display = 'block';
+        }
+
+        async function saveDiaryEntry() {
+            const user = JSON.parse(localStorage.getItem('rpg_current_user'));
+            const text = document.getElementById('newDiaryEntry').value;
+            if (!text.trim()) return alert('Escreva algo!');
+            
+            try {
+                await apiCall('/diaries', 'POST', {
+                    userEmail: user.email,
+                    text: text
+                });
+                
+                document.getElementById('newDiaryEntry').value = '';
+                loadDiaryEntries();
+                alert('✅ Entrada salva!');
+            } catch(error) {
+                alert('❌ Erro: ' + error.message);
+            }
+        }
+
+        async function loadDiaryEntries() {
+            const user = JSON.parse(localStorage.getItem('rpg_current_user'));
+            
+            try {
+                const diaries = await apiCall(`/diaries/${encodeURIComponent(user.email)}`);
+                
+                let html = '';
+                if (diaries.length === 0) {
+                    html = '<div style="text-align:center; color:#666; padding:50px; font-size:18px;">Nenhuma entrada</div>';
+                } else {
+                    diaries.forEach(entry => {
+                        const date = new Date(entry.created_at).toLocaleString('pt-BR');
+                        html += `
+                            <div style="background:rgba(0,0,0,0.6); border:2px solid rgba(220,20,60,0.3); padding:25px; border-radius:15px; margin-bottom:20px;">
+                                <div style="color:#888; font-size:13px; margin-bottom:12px; font-weight:600;">📅 ${date}</div>
+                                <div style="color:#ccc; line-height:1.7;">${entry.text}</div>
+                            </div>
+                        `;
+                    });
+                }
+                
+                document.getElementById('diaryEntries').innerHTML = html;
+            } catch(error) {
+                console.error('Erro ao carregar diário:', error);
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function logout() {
+            if (confirm('Sair?')) {
+                localStorage.removeItem('rpg_current_user');
+                window.location.href = 'index.html';
+            }
+        }
+
+        window.addEventListener('load', loadUserInfo);
+        
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

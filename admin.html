@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demon Blood RPG - Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            background-image: 
+                radial-gradient(ellipse at top, rgba(139, 0, 0, 0.2) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom, rgba(139, 0, 0, 0.15) 0%, transparent 50%);
+            min-height: 100vh;
+            color: #fff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(45deg, transparent 48%, rgba(220, 20, 60, 0.02) 50%, transparent 52%),
+                linear-gradient(-45deg, transparent 48%, rgba(220, 20, 60, 0.02) 50%, transparent 52%);
+            background-size: 30px 30px;
+            animation: backgroundScroll 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes backgroundScroll {
+            0% { background-position: 0 0, 0 0; }
+            100% { background-position: 30px 30px, -30px -30px; }
+        }
+
+        .navbar {
+            background: rgba(20, 20, 20, 0.98);
+            border-bottom: 3px solid rgba(220, 20, 60, 0.5);
+            padding: 20px 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8), 0 0 50px rgba(220, 20, 60, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .navbar-brand {
+            font-size: 26px;
+            font-weight: 900;
+            color: #DC143C;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-shadow: 0 0 20px rgba(220, 20, 60, 0.8), 0 0 40px rgba(220, 20, 60, 0.4);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                text-shadow: 0 0 20px rgba(220, 20, 60, 0.8), 0 0 40px rgba(220, 20, 60, 0.4);
+                transform: scale(1);
+            }
+            50% { 
+                text-shadow: 0 0 30px rgba(220, 20, 60, 1), 0 0 60px rgba(220, 20, 60, 0.6), 0 0 80px rgba(220, 20, 60, 0.3);
+                transform: scale(1.02);
+            }
+        }
+
+        .navbar-brand::before {
+            content: '🩸 ';
+            display: inline-block;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .logout-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #DC143C 0%, #8B0000 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(220, 20, 60, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220, 20, 60, 0.6);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .admin-header {
+            background: rgba(20, 20, 20, 0.95);
+            border: 3px solid rgba(220, 20, 60, 0.4);
+            padding: 40px 30px;
+            border-radius: 25px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.9), 0 0 100px rgba(220, 20, 60, 0.1);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .admin-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(220, 20, 60, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .admin-header h1 {
+            color: #DC143C;
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(220, 20, 60, 0.6), 0 0 40px rgba(220, 20, 60, 0.3);
+            font-weight: 900;
+            position: relative;
+            z-index: 1;
+        }
+
+        .admin-header p {
+            color: #888;
+            font-size: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+            animation: fadeInUp 0.6s ease-out 0.3s both;
+        }
+
+        .stat-card {
+            background: rgba(20, 20, 20, 0.95);
+            border: 2px solid rgba(220, 20, 60, 0.3);
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(220, 20, 60, 0.1) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: #DC143C;
+            box-shadow: 0 10px 40px rgba(220, 20, 60, 0.4);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 900;
+            color: #DC143C;
+            text-shadow: 0 0 20px rgba(220, 20, 60, 0.5);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-title {
+            color: #DC143C;
+            font-size: 24px;
+            margin: 40px 0 20px 0;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(220, 20, 60, 0.6);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: fadeInUp 0.6s ease-out 0.4s both;
+        }
+
+        .section-title::before,
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #DC143C, transparent);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            animation: fadeInUp 0.6s ease-out 0.5s both;
+        }
+
+        .card {
+            background: rgba(20, 20, 20, 0.95);
+            border: 2px solid rgba(220, 20, 60, 0.3);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(220, 20, 60, 0.2) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .card:hover::before {
+            width: 300%;
+            height: 300%;
+        }
+
+        .card:hover {
+            border-color: #DC143C;
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 20px 60px rgba(220, 20, 60, 0.5), 0 0 80px rgba(220, 20, 60, 0.2);
+        }
+
+        .card-icon {
+            font-size: 56px;
+            margin-bottom: 15px;
+            display: inline-block;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover .card-icon {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .card h3 {
+            color: #DC143C;
+            margin-bottom: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card p {
+            color: #888;
+            font-size: 14px;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.97);
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: rgba(20, 20, 20, 0.98);
+            border: 3px solid rgba(220, 20, 60, 0.4);
+            margin: 3% auto;
+            padding: 40px;
+            border-radius: 25px;
+            width: 90%;
+            max-width: 900px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), 0 0 100px rgba(220, 20, 60, 0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.4s ease-out;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(220, 20, 60, 0.3);
+        }
+
+        .modal-header h2 {
+            color: #DC143C;
+            text-shadow: 0 0 20px rgba(220, 20, 60, 0.6);
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .close-btn {
+            color: #DC143C;
+            font-size: 36px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .close-btn:hover {
+            background: rgba(220, 20, 60, 0.2);
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #DC143C;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid rgba(220, 20, 60, 0.3);
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #DC143C;
+            box-shadow: 0 0 20px rgba(220, 20, 60, 0.3);
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #DC143C 0%, #8B0000 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220, 20, 60, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220, 20, 60, 0.6);
+        }
+
+        .btn-approve {
+            background: linear-gradient(135deg, #32CD32 0%, #228B22 100%);
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(50, 205, 50, 0.3);
+        }
+
+        .btn-approve:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(50, 205, 50, 0.5);
+        }
+
+        .btn-reject {
+            background: linear-gradient(135deg, #DC143C 0%, #8B0000 100%);
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220, 20, 60, 0.3);
+        }
+
+        .btn-reject:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220, 20, 60, 0.5);
+        }
+
+        .btn-coins {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-coins:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .pending-item, .user-item {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(220, 20, 60, 0.3);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 25px;
+            transition: all 0.3s ease;
+            align-items: center;
+        }
+
+        .pending-item:hover, .user-item:hover {
+            border-color: #DC143C;
+            box-shadow: 0 5px 25px rgba(220, 20, 60, 0.3);
+        }
+
+        .pending-avatar, .user-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 3px solid #DC143C;
+            object-fit: cover;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(220, 20, 60, 0.4);
+        }
+
+        .pending-info, .user-info {
+            flex: 1;
+        }
+
+        .pending-actions, .user-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .success-message {
+            background: rgba(50, 205, 50, 0.15);
+            border: 2px solid rgba(50, 205, 50, 0.5);
+            color: #32CD32;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            text-align: center;
+            display: none;
+            font-weight: 600;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        .item-preview-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid rgba(220, 20, 60, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .navbar-brand {
+                font-size: 22px;
+            }
+
+            .admin-header h1 {
+                font-size: 24px;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .pending-item, .user-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .pending-actions, .user-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .pending-actions button, .user-actions button {
+                width: 100%;
+            }
+
+            .modal-content {
+                padding: 25px;
+                margin: 5% auto;
+            }
+
+            .section-title {
+                font-size: 20px;
+            }
+        }
+
+        .modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-content::-webkit-scrollbar-track {
+            background: rgba(220, 20, 60, 0.1);
+            border-radius: 10px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+            background: rgba(220, 20, 60, 0.5);
+            border-radius: 10px;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb:hover {
+            background: #DC143C;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">DEMON BLOOD ADMIN</div>
+        <div style="display:flex; gap:20px; align-items:center; flex-wrap:wrap;">
+            <div style="color:#DC143C; font-weight:700; font-size:16px;" id="userName"></div>
+            <button class="logout-btn" onclick="logout()">Sair</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="admin-header">
+            <h1>🛡️ Painel de Administração</h1>
+            <p style="color:#888;">Controle total do sistema RPG Demon Blood</p>
+        </div>
+
+        <div id="successMessage" class="success-message"></div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-value" id="totalUsers">0</div>
+                <div class="stat-label">Usuários</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚔️</div>
+                <div class="stat-value" id="totalChars">0</div>
+                <div class="stat-label">Personagens</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-value" id="pendingChars">0</div>
+                <div class="stat-label">Pendentes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🪙</div>
+                <div class="stat-value" id="shopItems">0</div>
+                <div class="stat-label">Itens Loja</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-value" id="totalCoins">0</div>
+                <div class="stat-label">Moedas Totais</div>
+            </div>
+        </div>
+
+        <h2 class="section-title">⚡ Gestão do Sistema</h2>
+        <div class="cards-grid">
+            <div class="card" onclick="openUsersCoins()">
+                <div class="card-icon">💰</div>
+                <h3>Gerenciar Moedas</h3>
+                <p>Adicione ou remova moedas dos jogadores</p>
+            </div>
+
+            <div class="card" onclick="openAnnouncementModal()">
+                <div class="card-icon">📢</div>
+                <h3>Criar Aviso</h3>
+                <p>Publique avisos importantes para todos os jogadores</p>
+            </div>
+
+            <div class="card" onclick="openPendingCharacters()">
+                <div class="card-icon">⏳</div>
+                <h3>Aprovar Fichas</h3>
+                <p>Aprove ou rejeite personagens pendentes</p>
+            </div>
+
+            <div class="card" onclick="openManageCharacters()">
+                <div class="card-icon">📋</div>
+                <h3>Gerenciar Fichas</h3>
+                <p>Visualize e edite todas as fichas</p>
+            </div>
+
+            <div class="card" onclick="openManageInventory()">
+                <div class="card-icon">🎒</div>
+                <h3>Gerenciar Inventários</h3>
+                <p>Adicione ou remova itens dos jogadores</p>
+            </div>
+
+            <div class="card" onclick="openShopManagement()">
+                <div class="card-icon">🪙</div>
+                <h3>Gerenciar Loja</h3>
+                <p>Cadastre itens para venda</p>
+            </div>
+
+            <div class="card" onclick="openCampaignManagement()">
+                <div class="card-icon">🎭</div>
+                <h3>Gerenciar Campanhas</h3>
+                <p>Crie e administre campanhas</p>
+            </div>
+
+            <div class="card" onclick="openLibraryManagement()">
+                <div class="card-icon">📚</div>
+                <h3>Biblioteca Global</h3>
+                <p>Adicione técnicas e respirações</p>
+            </div>
+
+            <div class="card" onclick="openAbilitiesManagement()">
+                <div class="card-icon">✨</div>
+                <h3>Habilidades dos Jogadores</h3>
+                <p>Dê habilidades especiais aos personagens</p>
+            </div>
+
+            <div class="card" onclick="openOniControl()">
+                <div class="card-icon">👹</div>
+                <h3>Controle de Onis</h3>
+                <p>Gerencie onis, conceda/remova kekkijutsu</p>
+            </div>
+
+            <div class="card" onclick="openUsersManagement()">
+                <div class="card-icon">👤</div>
+                <h3>Gerenciar Usuários</h3>
+                <p>Veja e gerencie todos os usuários</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modais -->
+    <div id="coinsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💰 Gerenciar Moedas</h2>
+                <button class="close-btn" onclick="closeModal('coinsModal')">&times;</button>
+            </div>
+            <div id="coinsList"></div>
+        </div>
+    </div>
+
+    <div id="usersModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>👤 Gerenciar Usuários</h2>
+                <button class="close-btn" onclick="closeModal('usersModal')">&times;</button>
+            </div>
+            <div id="usersList"></div>
+        </div>
+    </div>
+
+    <div id="announcementModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📢 Novo Aviso</h2>
+                <button class="close-btn" onclick="closeModal('announcementModal')">&times;</button>
+            </div>
+            <form id="announcementForm">
+                <div class="form-group">
+                    <label>Título</label>
+                    <input type="text" id="announcementTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>Mensagem</label>
+                    <textarea id="announcementText" required></textarea>
+                </div>
+                <button type="submit" class="btn-primary">Publicar Aviso</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="pendingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⏳ Fichas Pendentes</h2>
+                <button class="close-btn" onclick="closeModal('pendingModal')">&times;</button>
+            </div>
+            <div id="pendingList"></div>
+        </div>
+    </div>
+
+    <div id="manageCharsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📋 Todas as Fichas</h2>
+                <button class="close-btn" onclick="closeModal('manageCharsModal')">&times;</button>
+            </div>
+            <div id="allCharsList"></div>
+        </div>
+    </div>
+
+    <div id="editStatsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Editar Atributos</h2>
+                <button class="close-btn" onclick="closeModal('editStatsModal')">&times;</button>
+            </div>
+            <div id="editStatsForm"></div>
+        </div>
+    </div>
+
+    <div id="manageInventoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🎒 Gerenciar Inventários</h2>
+                <button class="close-btn" onclick="closeModal('manageInventoryModal')">&times;</button>
+            </div>
+            <div id="inventoryManagement"></div>
+        </div>
+    </div>
+
+    <div id="shopManagementModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🪙 Gerenciar Loja</h2>
+                <button class="close-btn" onclick="closeModal('shopManagementModal')">&times;</button>
+            </div>
+            <form id="addShopItemForm" style="background:rgba(0,0,0,0.6); padding:25px; border-radius:15px; margin-bottom:25px; border:2px solid rgba(220,20,60,0.2);">
+                <h3 style="color:#DC143C; margin-bottom:20px; font-size:20px;">Adicionar Item</h3>
+                <div class="form-group">
+                    <label>Nome</label>
+                    <input type="text" id="shopItemName" required>
+                </div>
+                <div class="form-group">
+                    <label>Ícone/Emoji</label>
+                    <input type="text" id="shopItemIcon" placeholder="📦 ou deixe vazio se usar imagem">
+                </div>
+                <div class="form-group">
+                    <label>URL da Imagem (opcional)</label>
+                    <input type="url" id="shopItemImage" placeholder="https://exemplo.com/imagem.png">
+                    <small style="color:#888; font-size:12px;">Se adicionar imagem, o ícone será ignorado</small>
+                </div>
+                <div class="form-group">
+                    <label>Preço (moedas)</label>
+                    <input type="number" id="shopItemPrice" required min="1">
+                </div>
+                <button type="submit" class="btn-primary">➕ Adicionar</button>
+            </form>
+            <div id="shopItemsList"></div>
+        </div>
+    </div>
+
+    <div id="campaignManagementModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🎭 Gerenciar Campanhas</h2>
+                <button class="close-btn" onclick="closeModal('campaignManagementModal')">&times;</button>
+            </div>
+            <form id="addCampaignForm" style="background:rgba(0,0,0,0.6); padding:25px; border-radius:15px; margin-bottom:25px; border:2px solid rgba(220,20,60,0.2);">
+                <h3 style="color:#DC143C; margin-bottom:20px; font-size:20px;">Criar Campanha</h3>
+                <div class="form-group">
+                    <label>Nome</label>
+                    <input type="text" id="campaignName" required>
+                </div>
+                <div class="form-group">
+                    <label>Descrição</label>
+                    <textarea id="campaignDesc" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Recompensa</label>
+                    <input type="text" id="campaignReward" required placeholder="Ex: 500 moedas">
+                </div>
+                <button type="submit" class="btn-primary">➕ Criar</button>
+            </form>
+            <div id="campaignsList"></div>
+        </div>
+    </div>
+
+    <div id="libraryManagementModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📚 Biblioteca Global</h2>
+                <button class="close-btn" onclick="closeModal('libraryManagementModal')">&times;</button>
+            </div>
+            <form id="addTechniqueForm" style="background:rgba(0,0,0,0.6); padding:25px; border-radius:15px; margin-bottom:25px; border:2px solid rgba(220,20,60,0.2);">
+                <h3 style="color:#DC143C; margin-bottom:20px; font-size:20px;">Adicionar Técnica</h3>
+                <div class="form-group">
+                    <label>Nome</label>
+                    <input type="text" id="techniqueName" required>
+                </div>
+                <div class="form-group">
+                    <label>Tipo</label>
+                    <select id="techniqueType" required>
+                        <option value="">Selecione...</option>
+                        <option value="Respiração">Respiração</option>
+                        <option value="Forma">Forma</option>
+                        <option value="Habilidade">Habilidade</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Descrição</label>
+                    <textarea id="techniqueDesc" required></textarea>
+                </div>
+                <button type="submit" class="btn-primary">➕ Adicionar</button>
+            </form>
+            <div id="techniquesList"></div>
+        </div>
+    </div>
+
+    <div id="abilitiesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✨ Gerenciar Habilidades</h2>
+                <button class="close-btn" onclick="closeModal('abilitiesModal')">&times;</button>
+            </div>
+            <div id="abilitiesList"></div>
+        </div>
+    </div>
+
+    <div id="oniControlModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>👹 Controle de Onis</h2>
+                <button class="close-btn" onclick="closeModal('oniControlModal')">&times;</button>
+            </div>
+            <div id="oniControlList"></div>
+        </div>
+    </div>
+
+    <script src="api-helper.js"></script>
+    <script>
+        function checkAuth() {
+            const currentUser = localStorage.getItem('rpg_current_user');
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return null;
+            }
+            const user = JSON.parse(currentUser);
+            if (!user.isAdmin) {
+                window.location.href = 'main.html';
+                return null;
+            }
+            return user;
+        }
+
+        async function loadAdminInfo() {
+            const user = checkAuth();
+            if (!user) return;
+            document.getElementById('userName').textContent = user.name;
+            loadStats();
+        }
+
+        async function loadStats() {
+            try {
+                const users = await apiCall('/users');
+                const characters = await apiCall('/characters');
+                const shopItems = await apiCall('/shop');
+                
+                let totalCoins = 0;
+                for (const u of users.filter(user => !user.is_admin)) {
+                    const coinsData = await apiCall(`/coins/${encodeURIComponent(u.email)}`);
+                    totalCoins += coinsData.coins;
+                }
+                
+                document.getElementById('totalUsers').textContent = users.filter(u => !u.is_admin).length;
+                document.getElementById('totalChars').textContent = characters.length;
+                document.getElementById('pendingChars').textContent = characters.filter(c => c.status === 'pendente').length;
+                document.getElementById('shopItems').textContent = shopItems.length;
+                document.getElementById('totalCoins').textContent = totalCoins.toLocaleString('pt-BR');
+            } catch(error) {
+                console.error('Erro ao carregar stats:', error);
+            }
+        }
+
+        function showSuccess(msg) {
+            const div = document.getElementById('successMessage');
+            div.textContent = msg;
+            div.style.display = 'block';
+            setTimeout(() => div.style.display = 'none', 3000);
+        }
+
+        async function openUsersCoins() {
+            try {
+                const users = await apiCall('/users');
+                let html = '';
+                
+                for (const user of users.filter(u => !u.is_admin)) {
+                    const coinsData = await apiCall(`/coins/${encodeURIComponent(user.email)}`);
+                    const coins = coinsData.coins;
+                    html += `
+                        <div class="user-item">
+                            <div style="font-size:48px;">👤</div>
+                            <div class="user-info">
+                                <div style="color:#DC143C; font-size:20px; font-weight:bold; margin-bottom:8px;">${user.name}</div>
+                                <div style="color:#888; font-size:14px;">${user.email}</div>
+                                <div style="color:#FFD700; font-size:18px; font-weight:700; margin-top:8px;">💰 ${coins.toLocaleString('pt-BR')} moedas</div>
+                            </div>
+                            <div class="user-actions">
+                                <button class="btn-coins" onclick="addCoins('${user.email}')">➕ Adicionar</button>
+                                <button class="btn-coins" onclick="removeCoins('${user.email}')">➖ Remover</button>
+                                <button class="btn-coins" onclick="setCoins('${user.email}')">✏️ Definir</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('coinsList').innerHTML = html;
+                document.getElementById('coinsModal').style.display = 'block';
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function addCoins(email) {
+            const amount = parseInt(prompt('Quantas moedas adicionar?', '100'));
+            if (!amount || amount <= 0) return;
+            
+            try {
+                const coinsData = await apiCall(`/coins/${encodeURIComponent(email)}`);
+                let coins = coinsData.coins + amount;
+                await apiCall(`/coins/${encodeURIComponent(email)}`, 'PUT', { coins });
+                showSuccess(`${amount} moedas adicionadas!`);
+                openUsersCoins();
+                loadStats();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function removeCoins(email) {
+            const amount = parseInt(prompt('Quantas moedas remover?', '100'));
+            if (!amount || amount <= 0) return;
+            
+            try {
+                const coinsData = await apiCall(`/coins/${encodeURIComponent(email)}`);
+                let coins = Math.max(0, coinsData.coins - amount);
+                await apiCall(`/coins/${encodeURIComponent(email)}`, 'PUT', { coins });
+                showSuccess(`${amount} moedas removidas!`);
+                openUsersCoins();
+                loadStats();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function setCoins(email) {
+            const amount = parseInt(prompt('Definir quantidade de moedas:', '1000'));
+            if (amount === null || amount < 0) return;
+            
+            try {
+                await apiCall(`/coins/${encodeURIComponent(email)}`, 'PUT', { coins: amount });
+                showSuccess(`Moedas definidas para ${amount}!`);
+                openUsersCoins();
+                loadStats();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function openUsersManagement() {
+            try {
+                const users = await apiCall('/users');
+                let html = '';
+                
+                for (const user of users) {
+                    const coinsData = user.is_admin ? null : await apiCall(`/coins/${encodeURIComponent(user.email)}`);
+                    const coins = user.is_admin ? '-' : coinsData.coins.toLocaleString('pt-BR');
+                    const badge = user.is_admin ? '<span style="background:#DC143C; color:#fff; padding:4px 12px; border-radius:12px; font-size:11px; font-weight:600;">🛡️ ADMIN</span>' : '';
+                    
+                    html += `
+                        <div class="user-item">
+                            <div style="font-size:48px;">${user.is_admin ? '🛡️' : '👤'}</div>
+                            <div class="user-info">
+                                <div style="color:#DC143C; font-size:20px; font-weight:bold; margin-bottom:8px;">${user.name} ${badge}</div>
+                                <div style="color:#888; font-size:14px;">${user.email}</div>
+                                ${!user.is_admin ? `<div style="color:#FFD700; font-size:16px; font-weight:600; margin-top:8px;">💰 ${coins} moedas</div>` : ''}
+                            </div>
+                            <div class="user-actions">
+                                <button class="btn-coins" onclick="resetPassword('${user.email}')">🔒 Redefinir Senha</button>
+                                ${!user.is_admin ? `<button class="btn-reject" onclick="deleteUser('${user.email}')">🗑️ Excluir</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('usersList').innerHTML = html;
+                document.getElementById('usersModal').style.display = 'block';
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function resetPassword(email) {
+            const newPassword = prompt(`Digite a nova senha para ${email}:`, '');
+            if (!newPassword) return;
+            
+            if (newPassword.length < 6) {
+                alert('A senha deve ter no mínimo 6 caracteres!');
+                return;
+            }
+            
+            try {
+                await apiCall(`/users/${encodeURIComponent(email)}/password`, 'PUT', { password: newPassword });
+                showSuccess(`Senha redefinida para ${email}!`);
+                alert(`Nova senha de ${email}: ${newPassword}\n\nInforme ao usuário!`);
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function deleteUser(email) {
+            if (!confirm(`Tem certeza que deseja excluir o usuário ${email}? Esta ação não pode ser desfeita!`)) return;
+            
+            try {
+                await apiCall(`/users/${encodeURIComponent(email)}`, 'DELETE');
+                showSuccess('Usuário excluído!');
+                openUsersManagement();
+                loadStats();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        function openAnnouncementModal() {
+            document.getElementById('announcementModal').style.display = 'block';
+        }
+
+        document.getElementById('announcementForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const user = JSON.parse(localStorage.getItem('rpg_current_user'));
+            
+            try {
+                await apiCall('/announcements', 'POST', {
+                    title: document.getElementById('announcementTitle').value,
+                    text: document.getElementById('announcementText').value,
+                    author: user.name
+                });
+                showSuccess('Aviso publicado!');
+                closeModal('announcementModal');
+                this.reset();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        });
+
+        async function openPendingCharacters() {
+            try {
+                const characters = await apiCall('/characters');
+                const pending = characters.filter(c => c.status === 'pendente');
+                
+                let html = '';
+                if (pending.length === 0) {
+                    html = '<div style="text-align:center; color:#666; padding:50px; font-size:18px;">Nenhuma ficha pendente</div>';
+                } else {
+                    pending.forEach(char => {
+                        const avatar = char.avatar || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90"><text y="60" font-size="60">👤</text></svg>';
+                        html += `
+                            <div class="pending-item">
+                                <img src="${avatar}" class="pending-avatar">
+                                <div class="pending-info">
+                                    <div style="color:#DC143C; font-size:20px; font-weight:bold; margin-bottom:8px;">${char.name}</div>
+                                    <div style="color:#888; font-size:14px; line-height:1.6;">${char.age} anos • ${char.race} • Família ${char.family}</div>
+                                    <div style="color:#ccc; margin-top:12px; font-size:14px;">Jogador: ${char.user_email}</div>
+                                </div>
+                                <div class="pending-actions">
+                                    <button class="btn-approve" onclick="approveCharacter(${char.id})">✅ Aprovar</button>
+                                    <button class="btn-reject" onclick="rejectCharacter(${char.id})">❌ Rejeitar</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+                
+                document.getElementById('pendingList').innerHTML = html;
+                document.getElementById('pendingModal').style.display = 'block';
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function approveCharacter(id) {
+            try {
+                await apiCall(`/characters/${id}/status`, 'PUT', { status: 'aprovado' });
+                showSuccess('Personagem aprovado!');
+                openPendingCharacters();
+                loadStats();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function rejectCharacter(id) {
+            if (!confirm('Rejeitar este personagem?')) return;
+            
+            try {
+                await apiCall(`/characters/${id}/status`, 'PUT', { status: 'rejeitado' });
+                showSuccess('Personagem rejeitado!');
+                openPendingCharacters();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function openManageCharacters() {
+            try {
+                const characters = await apiCall('/characters');
+                let html = '';
+                
+                characters.forEach(char => {
+                    const avatar = char.avatar || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><text y="50" font-size="50">👤</text></svg>';
+                    const statusColor = char.status === 'aprovado' ? '#32CD32' : char.status === 'pendente' ? '#ff9800' : '#DC143C';
+                    html += `
+                        <div style="background:rgba(0,0,0,0.6); border:2px solid rgba(220,20,60,0.3); padding:25px; border-radius:15px; margin-bottom:20px; display:flex; gap:25px; align-items:center; transition:all 0.3s ease;">
+                            <img src="${avatar}" style="width:80px; height:80px; border-radius:50%; border:3px solid #DC143C; object-fit:cover; box-shadow:0 0 20px rgba(220,20,60,0.4);">
+                            <div style="flex:1;">
+                                <div style="color:#DC143C; font-size:20px; font-weight:bold; margin-bottom:5px;">${char.name}</div>
+                                <div style="color:#888; font-size:14px;">${char.user_email} • <span style="color:${statusColor}; font-weight:600;">${char.status}</span></div>
+                            </div>
+                            <button onclick="editCharacterStats(${char.id})" style="padding:12px 24px; background:rgba(220,20,60,0.3); border:2px solid #DC143C; color:#DC143C; border-radius:10px; cursor:pointer; font-weight:700; transition:all 0.3s ease;">⚙️ Editar Stats</button>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('allCharsList').innerHTML = html;
+                document.getElementById('manageCharsModal').style.display = 'block';
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function editCharacterStats(charId) {
+            try {
+                const characters = await apiCall('/characters');
+                const char = characters.find(c => c.id === charId);
+                if (!char) return;
+                
+                const stats = typeof char.stats === 'string' ? JSON.parse(char.stats) : char.stats;
+                
+                let html = `
+                    <div style="background:rgba(0,0,0,0.6); padding:30px; border-radius:15px; border:2px solid rgba(220,20,60,0.2);">
+                        <h3 style="color:#DC143C; margin-bottom:20px; font-size:22px;">${char.name}</h3>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:20px;">
+                            ${['STR','STA','INT','AGI','SPT'].map(stat => `
+                                <div class="form-group">
+                                    <label>${stat}</label>
+                                    <input type="number" id="stat_${stat}" value="${stats[stat]}" min="1" max="99">
+                                </div>
+                            `).join('')}
+                            <div class="form-group">
+                                <label>HP</label>
+                                <input type="number" id="stat_hp" value="${char.hp}" min="0" max="999">
+                            </div>
+                        </div>
+                        <button onclick="saveCharacterStats(${charId})" class="btn-primary">💾 Salvar</button>
+                    </div>
+                `;
+                
+                document.getElementById('editStatsForm').innerHTML = html;
+                closeModal('manageCharsModal');
+                document.getElementById('editStatsModal').style.display = 'block';
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function saveCharacterStats(charId) {
+            const stats = {
+                STR: parseInt(document.getElementById('stat_STR').value),
+                STA: parseInt(document.getElementById('stat_STA').value),
+                INT: parseInt(document.getElementById('stat_INT').value),
+                AGI: parseInt(document.getElementById('stat_AGI').value),
+                SPT: parseInt(document.getElementById('stat_SPT').value)
+            };
+            const hp = parseInt(document.getElementById('stat_hp').value);
+            
+            try {
+                await apiCall(`/characters/${charId}/stats`, 'PUT', { stats, hp });
+                showSuccess('Atributos salvos!');
+                closeModal('editStatsModal');
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function openManageInventory() {
+            try {
+                const users = await apiCall('/users');
+                let html = '';
+                
+                for (const user of users.filter(u => !u.is_admin)) {
+                    const inventory = await apiCall(`/inventory/${encodeURIComponent(user.email)}`);
+                    html += `
+                        <div style="background:rgba(0,0,0,0.6); border:2px solid rgba(220,20,60,0.3); padding:25px; border-radius:15px; margin-bottom:20px;">
+                            <h3 style="color:#DC143C; margin-bottom:20px; font-size:20px;">👤 ${user.name}</h3>
+                            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:15px;">
+                                ${inventory.map(item => `
+                                    <div style="background:rgba(220,20,60,0.1); padding:15px; border-radius:10px; text-align:center; border:2px solid rgba(220,20,60,0.2);">
+                                        <div style="font-size:32px; margin-bottom:8px;">${item.icon}</div>
+                                        <div style="color:#ccc; font-size:13px; font-weight:600; margin-bottom:4px;">${item.item_name}</div>
+                                        <div style="color:#888; font-size:12px; margin-bottom:8px;">Qtd: ${item.quantity}</div>
+                                        <button onclick="removeInventoryItem(${item.id})" style="padding:6px 12px; background:rgba(220,20,60,0.3); border:1px solid #DC143C; color:#DC143C; border-radius:6px; cursor:pointer; font-size:11px; font-weight:600;">🗑️</button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <button onclick="addInventoryItem('${user.email}')" class="btn-primary" style="margin-top:20px;">➕ Adicionar Item</button>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('inventoryManagement').innerHTML = html;
+                document.getElementById('manageInventoryModal').style.display = 'block';
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function addInventoryItem(userEmail) {
+            const name = prompt('Nome do Item:');
+            if (!name) return;
+            const icon = prompt('Ícone (emoji):', '📦');
+            if (!icon) return;
+            const quantity = parseInt(prompt('Quantidade:', '1'));
+            if (!quantity) return;
+            
+            try {
+                await apiCall('/inventory', 'POST', {
+                    userEmail: userEmail,
+                    itemName: name,
+                    icon: icon,
+                    quantity: quantity
+                });
+                showSuccess('Item adicionado!');
+                openManageInventory();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function removeInventoryItem(id) {
+            if (!confirm('Remover este item?')) return;
+            
+            try {
+                await apiCall(`/inventory/${id}`, 'DELETE');
+                showSuccess('Item removido!');
+                openManageInventory();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        function openShopManagement() {
+            loadShopItems();
+            document.getElementById('shopManagementModal').style.display = 'block';
+        }
+
+        async function loadShopItems() {
+            try {
+                const items = await apiCall('/shop');
+                let html = '';
+                
+                items.forEach(item => {
+                    const displayIcon = item.image 
+                        ? `<img src="${item.image}" class="item-preview-img">` 
+                        : `<div style="font-size:40px;">${item.icon}</div>`;
+                    
+                    html += `
+                        <div style="background:rgba(0,0,0,0.6); border:2px solid rgba(220,20,60,0.3); padding:20px; border-radius:12px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center; transition:all 0.3s ease;">
+                            <div style="display:flex; gap:20px; align-items:center;">
+                                ${displayIcon}
+                                <div>
+                                    <div style="color:#DC143C; font-weight:700; font-size:16px;">${item.name}</div>
+                                    <div style="color:#FFD700; font-size:14px; font-weight:600;">💰 ${item.price} moedas</div>
+                                </div>
+                            </div>
+                            <button onclick="removeShopItem(${item.id})" style="padding:10px 20px; background:rgba(220,20,60,0.3); border:2px solid #DC143C; color:#DC143C; border-radius:8px; cursor:pointer; font-weight:700; transition:all 0.3s ease;">🗑️ Remover</button>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('shopItemsList').innerHTML = html;
+            } catch(error) {
+                console.error('Erro ao carregar itens:', error);
+            }
+        }
+
+        document.getElementById('addShopItemForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            try {
+                await apiCall('/shop', 'POST', {
+                    name: document.getElementById('shopItemName').value,
+                    icon: document.getElementById('shopItemIcon').value || '📦',
+                    image: document.getElementById('shopItemImage').value || null,
+                    price: parseInt(document.getElementById('shopItemPrice').value)
+                });
+                showSuccess('Item adicionado à loja!');
+                this.reset();
+                loadShopItems();
+                loadStats();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        });
+
+        async function removeShopItem(id) {
+            if (!confirm('Remover da loja?')) return;
+            
+            try {
+                await apiCall(`/shop/${id}`, 'DELETE');
+                showSuccess('Item removido!');
+                loadShopItems();
+                loadStats();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        function openCampaignManagement() {
+            loadCampaigns();
+            document.getElementById('campaignManagementModal').style.display = 'block';
+        }
+
+        async function loadCampaigns() {
+            try {
+                const campaigns = await apiCall('/campaigns');
+                let html = '';
+                
+                campaigns.forEach(camp => {
+                    html += `
+                        <div style="background:rgba(0,0,0,0.6); border:2px solid rgba(220,20,60,0.3); padding:20px; border-radius:12px; margin-bottom:15px;">
+                            <div style="display:flex; justify-content:space-between; align-items:start;">
+                                <div>
+                                    <h4 style="color:#DC143C; margin-bottom:8px; font-size:18px; font-weight:700;">${camp.name}</h4>
+                                    <p style="color:#ccc; font-size:14px; margin-bottom:8px; line-height:1.6;">${camp.description}</p>
+                                    <div style="color:#FFD700; font-size:14px; font-weight:600;">🏆 ${camp.reward}</div>
+                                </div>
+                                <button onclick="removeCampaign(${camp.id})" style="padding:10px 20px; background:rgba(220,20,60,0.3); border:2px solid #DC143C; color:#DC143C; border-radius:8px; cursor:pointer; font-weight:700;">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('campaignsList').innerHTML = html;
+            } catch(error) {
+                console.error('Erro ao carregar campanhas:', error);
+            }
+        }
+
+        document.getElementById('addCampaignForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            try {
+                await apiCall('/campaigns', 'POST', {
+                    name: document.getElementById('campaignName').value,
+                    description: document.getElementById('campaignDesc').value,
+                    reward: document.getElementById('campaignReward').value
+                });
+                showSuccess('Campanha criada!');
+                this.reset();
+                loadCampaigns();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        });
+
+        async function removeCampaign(id) {
+            if (!confirm('Remover campanha?')) return;
+            
+            try {
+                await apiCall(`/campaigns/${id}`, 'DELETE');
+                showSuccess('Campanha removida!');
+                loadCampaigns();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        function openLibraryManagement() {
+            loadTechniques();
+            document.getElementById('libraryManagementModal').style.display = 'block';
+        }
+
+        async function loadTechniques() {
+            try {
+                const techniques = await apiCall('/techniques');
+                let html = '';
+                
+                techniques.forEach(tech => {
+                    html += `
+                        <div style="background:rgba(0,0,0,0.6); border:2px solid rgba(220,20,60,0.3); padding:20px; border-radius:12px; margin-bottom:15px;">
+                            <div style="display:flex; justify-content:space-between; align-items:start;">
+                                <div>
+                                    <h4 style="color:#DC143C; margin-bottom:8px; font-size:18px; font-weight:700;">${tech.name}</h4>
+                                    <div style="color:#888; font-size:13px; margin-bottom:8px; font-weight:600;">Tipo: ${tech.type}</div>
+                                    <p style="color:#ccc; font-size:14px; line-height:1.6;">${tech.description}</p>
+                                </div>
+                                <button onclick="removeTechnique(${tech.id})" style="padding:10px 20px; background:rgba(220,20,60,0.3); border:2px solid #DC143C; color:#DC143C; border-radius:8px; cursor:pointer; font-weight:700;">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('techniquesList').innerHTML = html;
+            } catch(error) {
+                console.error('Erro ao carregar técnicas:', error);
+            }
+        }
+
+        document.getElementById('addTechniqueForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            try {
+                await apiCall('/techniques', 'POST', {
+                    name: document.getElementById('techniqueName').value,
+                    type: document.getElementById('techniqueType').value,
+                    description: document.getElementById('techniqueDesc').value
+                });
+                showSuccess('Técnica adicionada!');
+                this.reset();
+                loadTechniques();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        });
+
+        async function removeTechnique(id) {
+            if (!confirm('Remover técnica?')) return;
+            
+            try {
+                await apiCall(`/techniques/${id}`, 'DELETE');
+                showSuccess('Técnica removida!');
+                loadTechniques();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function openAbilitiesManagement() {
+            try {
+                const characters = await apiCall('/characters');
+                const approved = characters.filter(c => c.status === 'aprovado');
+                
+                let html = '';
+                
+                if (approved.length === 0) {
+                    html = '<div style="text-align:center; color:#666; padding:50px; font-size:18px;">Nenhum personagem aprovado</div>';
+                } else {
+                    approved.forEach(char => {
+                        const customAbilities = char.custom_abilities ? (typeof char.custom_abilities === 'string' ? JSON.parse(char.custom_abilities) : char.custom_abilities) : [];
+                        const familyAbilities = typeof char.family_abilities === 'string' ? JSON.parse(char.family_abilities) : char.family_abilities;
+                        const avatar = char.avatar || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><text y="50" font-size="50">👤</text></svg>';
+                        
+                        html += `
+                            <div style="background:rgba(0,0,0,0.6); border:2px solid rgba(220,20,60,0.3); padding:25px; border-radius:15px; margin-bottom:20px;">
+                                <div style="display:flex; gap:20px; align-items:center; margin-bottom:20px;">
+                                    <img src="${avatar}" style="width:70px; height:70px; border-radius:50%; border:3px solid #DC143C; object-fit:cover;">
+                                    <div style="flex:1;">
+                                        <div style="color:#DC143C; font-size:20px; font-weight:bold; margin-bottom:5px;">${char.name}</div>
+                                        <div style="color:#888; font-size:14px;">👤 ${char.user_email} • 🏠 Família ${char.family}</div>
+                                    </div>
+                                    <button class="btn-approve" onclick="addAbility(${char.id})">➕ Adicionar Habilidade</button>
+                                </div>
+                                
+                                <div style="margin-top:15px;">
+                                    <h4 style="color:#DC143C; font-size:16px; font-weight:700; margin-bottom:12px;">🔥 Habilidades da Família:</h4>
+                                    <div style="display:grid; gap:8px;">
+                                        ${familyAbilities.map(ability => `
+                                            <div style="background:rgba(220,20,60,0.1); padding:12px; border-radius:8px; border-left:4px solid rgba(220,20,60,0.6);">
+                                                <span style="color:#ccc; font-size:14px;">• ${ability}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                
+                                ${customAbilities.length > 0 ? `
+                                <div style="margin-top:20px;">
+                                    <h4 style="color:#32CD32; font-size:16px; font-weight:700; margin-bottom:12px;">✨ Habilidades Customizadas:</h4>
+                                    <div style="display:grid; gap:8px;">
+                                        ${customAbilities.map((ability, index) => `
+                                            <div style="background:rgba(50,205,50,0.1); padding:12px; border-radius:8px; border-left:4px solid rgba(50,205,50,0.6); display:flex; justify-content:space-between; align-items:center;">
+                                                <span style="color:#ccc; font-size:14px;">• ${ability}</span>
+                                                <button onclick="removeAbility(${char.id}, ${index})" style="padding:4px 10px; background:rgba(220,20,60,0.3); border:1px solid #DC143C; color:#DC143C; border-radius:6px; cursor:pointer; font-size:11px; font-weight:600;">🗑️</button>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    });
+                }
+                
+                document.getElementById('abilitiesList').innerHTML = html;
+                document.getElementById('abilitiesModal').style.display = 'block';
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function openOniControl() {
+            try {
+                const characters = await apiCall('/characters');
+                let html = '';
+                
+                // Separate characters by type
+                const humans = characters.filter(c => c.status === 'aprovado' && c.race === 'Humano');
+                const onis = characters.filter(c => c.status === 'aprovado' && c.race === 'Oni');
+                const pendingCharacters = characters.filter(c => c.status === 'pendente');
+                
+                html += '<div style="margin-bottom:30px;">';
+                html += '<h3 style="color:#DC143C; font-size:24px; font-weight:700; margin-bottom:20px; text-align:center;">👤 Transformar Humanos em Onis</h3>';
+                
+                if (humans.length === 0) {
+                    html += '<div style="text-align:center; color:#666; padding:30px;">Nenhum humano aprovado disponível</div>';
+                } else {
+                    humans.forEach(char => {
+                        const avatar = char.avatar || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="70" height="70"><text y="45" font-size="45">👤</text></svg>';
+                        html += `
+                            <div style="background:rgba(0,0,0,0.6); border:2px solid rgba(70,130,180,0.3); padding:20px; border-radius:15px; margin-bottom:15px; display:flex; gap:20px; align-items:center;">
+                                <img src="${avatar}" style="width:70px; height:70px; border-radius:50%; border:3px solid #4682B4; object-fit:cover;">
+                                <div style="flex:1;">
+                                    <div style="color:#4682B4; font-size:18px; font-weight:bold; margin-bottom:5px;">${char.name}</div>
+                                    <div style="color:#888; font-size:14px;">👤 ${char.user_email} • 🏠 Família ${char.family}</div>
+                                </div>
+                                <button onclick="transformToOni(${char.id})" style="padding:12px 24px; background:linear-gradient(135deg, #8B008B 0%, #4B0082 100%); color:white; border:none; border-radius:10px; cursor:pointer; font-weight:700; transition:all 0.3s ease;">👹 Transformar em Oni</button>
+                            </div>
+                        `;
+                    });
+                }
+                html += '</div>';
+                
+                html += '<div style="margin-bottom:30px;">';
+                html += '<h3 style="color:#8B008B; font-size:24px; font-weight:700; margin-bottom:20px; text-align:center;">👹 Onis Existentes</h3>';
+                
+                if (onis.length === 0) {
+                    html += '<div style="text-align:center; color:#666; padding:30px;">Nenhum oni aprovado</div>';
+                } else {
+                    onis.forEach(char => {
+                        const avatar = char.avatar || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="70" height="70"><text y="45" font-size="45">👹</text></svg>';
+                        const kekkijutsu = char.kekkijutsu ? (typeof char.kekkijutsu === 'string' ? JSON.parse(char.kekkijutsu) : char.kekkijutsu) : null;
+                        
+                        html += `
+                            <div style="background:rgba(0,0,0,0.6); border:2px solid rgba(139,0,139,0.3); padding:20px; border-radius:15px; margin-bottom:15px;">
+                                <div style="display:flex; gap:20px; align-items:center; margin-bottom:15px;">
+                                    <img src="${avatar}" style="width:70px; height:70px; border-radius:50%; border:3px solid #8B008B; object-fit:cover;">
+                                    <div style="flex:1;">
+                                        <div style="color:#8B008B; font-size:18px; font-weight:bold; margin-bottom:5px;">${char.name}</div>
+                                        <div style="color:#888; font-size:14px;">👹 ${char.user_email}</div>
+                                    </div>
+                                    <div style="display:flex; gap:10px; align-items:center;">
+                                        <button onclick="changeKekkijutsu(${char.id})" style="padding:10px 20px; background:rgba(139,0,139,0.3); border:2px solid #8B008B; color:#8B008B; border-radius:8px; cursor:pointer; font-weight:600;">🔄 Trocar Kekkijutsu</button>
+                                        <button onclick="revertToHuman(${char.id})" style="padding:10px 20px; background:rgba(220,20,60,0.3); border:2px solid #DC143C; color:#DC143C; border-radius:8px; cursor:pointer; font-weight:600;">👤 Voltar Humano</button>
+                                    </div>
+                                </div>
+                                
+                                ${kekkijutsu ? `
+                                <div style="background:rgba(139,0,139,0.1); padding:15px; border-radius:12px; border-left:4px solid #8B008B;">
+                                    <div style="color:#8B008B; font-size:16px; font-weight:700; margin-bottom:8px;">${kekkijutsu.title}</div>
+                                    <div style="color:#ccc; font-size:13px; margin-bottom:12px; line-height:1.4;">${kekkijutsu.description}</div>
+                                    <div style="display:grid; gap:6px;">
+                                        ${kekkijutsu.abilities.map(ability => `
+                                            <div style="color:#aaa; font-size:12px;">• ${ability}</div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                                ` : '<div style="color:#666; font-style:italic; text-align:center; padding:15px;">Nenhum kekkijutsu definido</div>'}
+                            </div>
+                        `;
+                    });
+                }
+                html += '</div>';
+                
+                document.getElementById('oniControlList').innerHTML = html;
+                document.getElementById('oniControlModal').style.display = 'block';
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function addAbility(charId) {
+            const ability = prompt('Digite a nova habilidade:');
+            if (!ability || !ability.trim()) return;
+            
+            try {
+                await apiCall(`/characters/${charId}/abilities`, 'POST', { ability: ability.trim() });
+                showSuccess('Habilidade adicionada!');
+                openAbilitiesManagement();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function removeAbility(charId, index) {
+            if (!confirm('Remover esta habilidade?')) return;
+            
+            try {
+                await apiCall(`/characters/${charId}/abilities/${index}`, 'DELETE');
+                showSuccess('Habilidade removida!');
+                openAbilitiesManagement();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function transformToOni(charId) {
+            if (!confirm('Transformar este personagem em Oni? Esta ação irá substituir suas habilidades de família por um kekkijutsu aleatório.')) return;
+            
+            try {
+                await apiCall(`/characters/${charId}/transform-oni`, 'PUT');
+                showSuccess('Personagem transformado em Oni!');
+                openOniControl();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function changeKekkijutsu(charId) {
+            if (!confirm('Trocar o kekkijutsu deste Oni? Um novo kekkijutsu será sorteado aleatoriamente.')) return;
+            
+            try {
+                await apiCall(`/characters/${charId}/change-kekkijutsu`, 'PUT');
+                showSuccess('Kekkijutsu alterado!');
+                openOniControl();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        async function revertToHuman(charId) {
+            if (!confirm('Reverter este Oni para humano? Suas habilidades de kekkijutsu serão perdidas e uma família aleatória será sorteada.')) return;
+            
+            try {
+                await apiCall(`/characters/${charId}/revert-human`, 'PUT');
+                showSuccess('Oni revertido para humano!');
+                openOniControl();
+            } catch(error) {
+                alert('Erro: ' + error.message);
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function logout() {
+            if (confirm('Sair?')) {
+                localStorage.removeItem('rpg_current_user');
+                window.location.href = 'index.html';
+            }
+        }
+
+        window.addEventListener('load', loadAdminInfo);
+        
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
